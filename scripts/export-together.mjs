@@ -57,5 +57,4 @@ for (const asset of files) {
   copy('quiz/nets/' + asset, 'content/quiz/nets/' + asset);
 }
 console.log('Included question diagrams', files.size);
-adapt('content/quiz/core/graders/place-value-area-model.js',s=>s.trimEnd()+'
-');
+adapt('content/quiz/core/graders/place-value-area-model.js', (s) => s.trimEnd() + '\n');
