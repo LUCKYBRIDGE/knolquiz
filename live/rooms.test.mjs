@@ -1,0 +1,336 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createRooms, expiry } from './rooms.mjs';
+
+function actor(body) {
+  return body.key
+    ? { role: 'teacher', id: 'teacher', group: 'class' }
+    : { role: 'student', id: 'student' + body.num, num: body.num, group: 'class' };
+}
+function setup(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'quiz-test-'));
+  const path = join(dir, 'summary.sqlite');
+  let time = Date.parse('2026-02-28T10:00:00+09:00');
+  const key = randomUUID(),
+    other = randomUUID();
+  const config = { path, keys: [key, other], banks: new Map([['a', Array(72).fill(1)]]), now: () => time };
+  let server = createRooms(config);
+  const db = new DatabaseSync(path, { readOnly: true });
+  t.after(() => {
+    server.close();
+    db.close();
+    rmSync(dir, { recursive: true });
+  });
+  const call = (action, body = {}, signal, user = actor(body)) => server.request(action, body, signal, user);
+  const teacher = { key, classId: 1 };
+  const create = () => call('create', { ...teacher, bank: 'a', size: 10, minutes: 5 });
+  const count = () => db.prepare('SELECT count(*) n FROM results').get().n;
+  return {
+    call,
+    create,
+    teacher,
+    other,
+    count,
+    advance: (ms) => (time += ms),
+    set: (ms) => (time = ms),
+    reboot() {
+      server.close();
+      server = createRooms(config);
+    },
+  };
+}
+test('30 students, one common start, no live writes, final summaries only, retries and permissions', async (t) => {
+  const { call, create, teacher, other, count, advance } = setup(t);
+  const { code, order } = await create();
+  const host = { key: teacher.key, code };
+  assert.equal(new Set(order).size, 10);
+  await assert.rejects(call('start', { key: other, code }), { status: 403 });
+  const students = await Promise.all(
+    Array.from({ length: 30 }, async (_, i) => {
+      const num = i + 1;
+      const data = await call('join', { num, code });
+      assert.deepEqual(data.order, order);
+      return { num, code, token: data.token };
+    }),
+  );
+  const first = students[0];
+  await assert.rejects(call('join', { num: 1, code }), { status: 409 });
+  await assert.rejects(call('state', { ...first, num: 2 }), { status: 403 });
+  const waits = students.map((s) => call('wait', { ...s, end: 0 }));
+  const start = await call('start', host);
+  for (const state of await Promise.all(waits)) {
+    assert.equal(state.start, start.start);
+    assert.deepEqual(Object.keys(state).sort(), ['end', 'now', 'start']);
+  }
+  await assert.rejects(call('score', { ...first, score: 10 }));
+  advance(4000);
+  await assert.rejects(call('join', { num: 31, code }), { status: 409 });
+  await assert.rejects(call('score', { ...first, score: 110 }));
+  for (let score = 10; score <= 80; score += 10) {
+    advance(10000);
+    await Promise.all(students.map((s) => call('score', { ...s, score })));
+  }
+  await call('score', { ...first, score: 10 });
+  assert.equal((await call('board', host)).players[0].score, 80);
+  assert.equal(count(), 0);
+  await assert.rejects(call('finish', { ...first, answered: 9, correct: 8 }));
+  await assert.rejects(call('finish', { ...first, answered: 10, correct: 11 }));
+  const submit = (s) => call('finish', { ...s, answered: 10, correct: 9, misses: '1' });
+  await Promise.all([...students.map(submit), submit(first)]);
+  await submit(first);
+  await assert.rejects(call('finish', { ...first, answered: 10, correct: 10, misses: '0' }), { status: 409 });
+  assert.equal(count(), 30);
+  const board = await call('board', host);
+  assert.equal(board.end, board.now);
+  assert.equal(board.players[0].score, 90);
+  assert.equal((await call('history', teacher)).rows.length, 30);
+  assert.equal((await call('history', { ...teacher, key: other })).rows.length, 0);
+  assert.equal((await call('history', { ...teacher, classId: 2 })).rows.length, 0);
+});
+
+test('KST March cutover and April purge on disk after downtime', async (t) => {
+  const { call, create, teacher, count, set, reboot, advance } = setup(t);
+  const march = Date.parse('2026-03-01T00:00:00+09:00');
+  const april = Date.parse('2026-04-01T00:00:00+09:00');
+  assert.equal(expiry(march - 1), april);
+  assert.equal(expiry(march), Date.parse('2027-04-01T00:00:00+09:00'));
+  for (const when of [march - 60000, march]) {
+    set(when);
+    const { code } = await create();
+    const { token } = await call('join', { code, num: 7 });
+    const host = { code, key: teacher.key };
+    await call('start', host);
+    advance(10000);
+    await call('stop', host);
+    await call('finish', { code, num: 7, token, correct: 1, answered: 3, misses: '2' });
+    advance(900000);
+    await assert.rejects(call('board', host), { status: 410 });
+  }
+  set(april - 1);
+  const previous = () => call('history', { ...teacher, previous: true });
+  assert.equal((await previous()).rows.length, 1);
+  assert.equal(count(), 2);
+  set(april);
+  assert.equal((await previous()).rows.length, 0);
+  reboot();
+  assert.equal(count(), 1);
+  assert.equal((await call('history', teacher)).rows[0].correct, 1);
+});
+
+test('running process removes last school year at midnight, no requests needed', async (t) => {
+  const april = Date.parse('2026-03-31T15:00:00Z');
+  let clock = Date.parse('2026-02-27T00:00:00Z');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const dir = mkdtempSync(join(tmpdir(), 'quiz-purge-'));
+  const path = join(dir, 'summary.sqlite');
+  const key = randomUUID();
+  const server = createRooms({
+    path,
+    keys: [key],
+    banks: new Map([['a', Array(50).fill(1)]]),
+    now: () => clock,
+  });
+  const db = new DatabaseSync(path, { readOnly: true });
+  t.after(() => {
+    server.close();
+    db.close();
+    rmSync(dir, { recursive: true });
+  });
+  const request = (action, body) => server.request(action, body, undefined, actor(body));
+  const { code } = await request('create', { key, classId: 1, bank: 'a', minutes: 3, size: 5 });
+  const { token } = await request('join', { code, num: 5 });
+  await request('start', { key, code });
+  clock += 15000;
+  const submit = request('finish', { code, num: 5, token, answered: 5, correct: 3, misses: '2' });
+  t.mock.timers.tick(250);
+  await submit;
+  const count = () => db.prepare('SELECT count(*) n FROM results').get().n;
+  clock = april - 1;
+  t.mock.timers.tick(86400000);
+  assert.equal(count(), 1);
+  clock = april;
+  t.mock.timers.tick(1);
+  assert.equal(count(), 0);
+});
+
+test('cache reuse, isolation, invalidation on commit and per-student detail', async (t) => {
+  const { call, create, teacher, advance, other, count } = setup(t);
+  const get = () => call('history', teacher);
+  const first = await get();
+  assert.equal((await get()).rows, first.rows);
+  advance(10001);
+  assert.notEqual((await get()).rows, first.rows);
+  for (let i = 1; i <= 2; i++) {
+    const { code } = await create();
+    const { token } = await call('join', { code, num: 7 });
+    await call('start', { key: teacher.key, code });
+    advance(5000);
+    const body = { code, num: 7, token, answered: 10, correct: 8 };
+    await assert.rejects(call('finish', { ...body, misses: '1' }), { status: 400 });
+    await assert.rejects(call('finish', { ...body, misses: '02' }), { status: 400 });
+    assert.equal(count(), i - 1);
+    await call('finish', { ...body, misses: '2' });
+    const { rows } = await get();
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].sessions, i);
+    assert.deepEqual(rows[0].types[0].slice(0, 5), [1, 10 * i, 2 * i, 10, 2]);
+  }
+  const query = { ...teacher, num: 7 };
+  const detail = await call('history', query);
+  assert.equal(detail.rows.length, 2);
+  assert.deepEqual(detail.rows[0].types, [[1, 10, 2]]);
+  for (const scope of [{ num: 8 }, { classId: 2 }, { key: other }, { previous: true }]) {
+    assert.equal((await call('history', { ...query, ...scope })).rows.length, 0);
+  }
+});
+
+test('late join uses the original deadline, resume requires a matching token and final analytics stay private', async (t) => {
+  const { call, create, teacher, advance, count } = setup(t);
+  const { code, order } = await create();
+  const host = { key: teacher.key, code };
+  const first = await call('join', { code, num: 1 });
+  const start = await call('start', host);
+  advance(65000);
+  const seat = { code, num: 7, late: true };
+  const preview = await call('preview', seat);
+  assert.deepEqual(preview.order, order);
+  const joined = await call('join', seat);
+  assert.equal(joined.end, start.end);
+  assert.equal(joined.start, start.start);
+  await assert.rejects(call('join', seat), { status: 409 });
+  await assert.rejects(call('state', { ...seat, token: first.token }), { status: 403 });
+  const auth = { ...seat, token: joined.token };
+  await call('score', { ...auth, score: 10 });
+  const state = await call('state', auth);
+  assert.equal(state.submitted, false);
+  assert.equal(state.end, start.end);
+  assert.equal(state.players, undefined);
+  const active = await call('board', host);
+  assert.equal(active.players[1].late, true);
+  assert.equal(active.players[1].types, undefined);
+  assert.equal(count(), 0);
+  await call('stop', host);
+  await assert.rejects(call('preview', seat), { status: 409 });
+  await assert.rejects(call('join', { ...seat, num: 8 }), { status: 409 });
+  await call('finish', { ...auth, answered: 3, correct: 1, misses: '2' });
+  assert.equal((await call('state', auth)).submitted, true);
+  const board = await call('board', host);
+  assert.deepEqual(board.players[1].types, [[1, 3, 2]]);
+  assert.equal((await call('board', { ...host, seen: 1 })).unchanged, true);
+  await call('finish', { code, num: 1, token: first.token, answered: 0, correct: 0, misses: '' });
+  assert.equal((await call('board', { ...host, seen: 1 })).players.length, 2);
+  assert.equal(count(), 2);
+  advance(900000);
+  await assert.rejects(call('state', auth), { status: 410 });
+});
+
+test('same number or leaked seat token is insufficient after a login change', async (t) => {
+  const { call, create, teacher, advance } = setup(t);
+  const { code } = await create();
+  const seat = { code, num: 7 };
+  const joined = await call('join', seat);
+  const host = { code, key: teacher.key };
+  await call('start', host);
+  advance(5000);
+  const body = {
+    ...seat,
+    token: joined.token,
+    score: 20,
+    answered: 10,
+    correct: 8,
+    misses: '2',
+    account: 'student7',
+  };
+  for (const user of [
+    { ...actor(seat), id: 'different' },
+    actor({ num: 8 }),
+    { ...actor(seat), group: 'other' },
+  ]) {
+    for (const action of ['state', 'score', 'wait', 'finish']) {
+      await assert.rejects(call(action, body, undefined, user), { status: 403 });
+    }
+  }
+  await assert.rejects(call('join', { code, num: 8, late: true }, undefined, actor(seat)), { status: 403 });
+  await assert.rejects(call('board', host, undefined, { ...actor(host), id: 'second-teacher' }), {
+    status: 403,
+  });
+  await assert.rejects(call('history', teacher, undefined, actor(seat)), { status: 403 });
+  const own = await call('join', { code, num: 8, late: true });
+  assert.notEqual(own.token, joined.token);
+  await call('finish', body);
+  const { players } = await call('board', host);
+  assert.equal(players[0].score, 80);
+  assert.equal(players[1].score, 0);
+  assert.deepEqual(
+    (await call('history', teacher, undefined, { ...actor(host), id: 'second-teacher' })).rows,
+    [],
+  );
+});
+
+test('class invitation can be refused, reopened, withdrawn and closed by finishing the quiz', async (t) => {
+  const { call, teacher, create, advance, count } = setup(t);
+  const { code } = await create();
+  const host = { key: teacher.key, code };
+  const student = actor({ num: 7 });
+  const inbox = (body = {}, user = student, signal) => call('watch', body, signal, user);
+  const empty = { invitation: null };
+  assert.deepEqual(await inbox(), empty);
+  const pending = inbox({ seen: '' });
+  await assert.rejects(call('invite', host, undefined, student), { status: 403 });
+  await call('invite', host);
+  const first = (await pending).invitation;
+  assert.equal(first.code, code);
+  assert.equal(first.key, undefined);
+  assert.deepEqual(await inbox({}, { ...student, group: 'elsewhere' }), empty);
+  await assert.rejects(inbox({}, actor(host)), { status: 403 });
+  await call('decline', { id: first.id }, undefined, student);
+  assert.deepEqual(await inbox(), empty);
+  assert.equal((await inbox({}, actor({ num: 2 }))).invitation.id, first.id);
+  await call('invite', host);
+  const second = (await inbox()).invitation;
+  assert.notEqual(second.id, first.id);
+  await call('decline', { id: first.id }, undefined, student);
+  assert.equal((await inbox()).invitation.id, second.id);
+  const listening = inbox({ seen: second.id });
+  await call('withdraw', host);
+  assert.deepEqual(await listening, empty);
+  await call('join', { code, num: 7 });
+  await call('start', host);
+  advance(6000);
+  await call('invite', host);
+  assert.deepEqual(await inbox(), empty);
+  assert.equal((await inbox({}, actor({ num: 2 }))).invitation.code, code);
+  await call('stop', host);
+  assert.deepEqual(await inbox({}, actor({ num: 2 })), empty);
+  await assert.rejects(call('invite', host), { status: 409 });
+  assert.equal(count(), 0);
+});
+
+test('the latest invitation replaces its predecessor, expires and never writes a result', async (t) => {
+  const { call, teacher, create, advance, count } = setup(t);
+  const one = await create(),
+    two = await create();
+  const first = { key: teacher.key, code: one.code },
+    second = { ...first, code: two.code };
+  const watch = (body = {}, signal) => call('watch', body, signal, actor({ num: 7 }));
+  const cancel = new AbortController();
+  const waiting = watch({ seen: '' }, cancel.signal);
+  cancel.abort();
+  assert.deepEqual(await waiting, { invitation: null });
+  await call('invite', first);
+  const before = (await watch()).invitation;
+  const replacing = watch({ seen: before.id });
+  await call('invite', second);
+  assert.equal((await replacing).invitation.code, two.code);
+  await call('withdraw', first);
+  assert.equal((await watch()).invitation.code, two.code);
+  assert.equal((await call('board', first)).inviting, false);
+  advance(1800000);
+  assert.deepEqual(await watch(), { invitation: null });
+  assert.equal(count(), 0);
+});

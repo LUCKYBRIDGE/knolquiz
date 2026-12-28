@@ -49,6 +49,22 @@
         padding: 18px 20px 16px;
         box-shadow: 0 10px 24px rgba(41, 29, 19, 0.12);
       }
+      .hero-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .hero-title a {
+        padding: 8px 16px;
+        background: #ffdf85;
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        color: var(--ink);
+        text-decoration: none;
+        font-weight: 800;
+      }
       .hero h1 {
         margin: 0;
         font-size: clamp(26px, 3vw, 38px);
@@ -917,7 +933,10 @@
   <body>
     <main>
       <section class="hero">
-        <h1>퀴즈 게임 시작</h1>
+        <div class="hero-title">
+          <h1>퀴즈 게임 시작</h1>
+          <a href="https://knolquiz.com/together/">함께 플레이 ↗</a>
+        </div>
         <p>상단에서 간편 시작/교사 설정 모드를 먼저 고르고, 게임 · 인원 · 퀴즈를 선택해 바로 시작하세요.</p>
       </section>
 

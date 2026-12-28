@@ -1,0 +1,816 @@
+import { rank, standings, ceremony } from './standings.js';
+import { startClimb } from './climb.js';
+if (['knolquiz.pages.dev', 'luckybridge.github.io'].includes(location.hostname))
+  location.replace('https://knolquiz.com/together/' + location.search);
+const trial = new URLSearchParams(location.search).get('test') === '1';
+if (trial) document.querySelector('header strong').textContent = '[테스트] 함께 플레이';
+import { createRecovery, purgeExpired } from './recovery.js';
+import { typeId, encodeMistakes } from './types.js';
+import {
+  table,
+  rate,
+  combine,
+  mountTypes,
+  mistakesTable,
+  localTypes,
+  studentTypes,
+  lessons,
+} from './insights.js';
+import { createQuizEngine } from '../quiz/core/engine.js';
+import { parseCsvQuestionBank } from '../quiz/core/importers/csv-question-bank.js';
+
+const $ = (id) => document.getElementById(id);
+const names = {
+  'gugudan-2to9.csv': '구구단',
+  'average-chance-100.json': '평균과 가능성',
+  'net-cube-100.json': '정육면체 전개도',
+  'net-cuboid-100.json': '직육면체 전개도',
+  'net-mixed-100.json': '전개도 종합',
+};
+const tiles = (left, a, right, b) =>
+  `<div class="pair"><div class="tile">${left}<b>${a}</b></div><div class="tile">${right}<b>${b}</b></div></div>`;
+const clock = (ms) => {
+  const s = Math.ceil(Math.max(0, ms) / 1000);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+};
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+function show(id) {
+  for (const section of document.querySelectorAll('section')) section.hidden = section.id !== id;
+  $('error').textContent = '';
+}
+const apiOrigin =
+  document.querySelector('meta[name="together-api-origin"]')?.content ||
+  (location.hostname === 'knolquiz.com' ? 'https://story.knolquiz.com' : location.origin);
+let identity,
+  recovery,
+  locked = false;
+function changedAccount() {
+  if (locked) return;
+  locked = true;
+  document.documentElement.style.visibility = 'hidden';
+  location.reload();
+}
+async function api(action, body = {}) {
+  if (locked) throw new Error('Account changed');
+  const response = await fetch(apiOrigin + '/api/together/' + action, {
+    credentials: 'include',
+    cache: 'no-store',
+    redirect: 'error',
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...body, trial, scope: identity?.scope }),
+    signal: AbortSignal.timeout(action === 'wait' ? 32000 : 8000),
+  });
+  if (
+    identity &&
+    (response.status === 401 ||
+      (response.status === 403 &&
+        identity.role === 'student' &&
+        (action === 'wait' || action === 'score' || action === 'finish')))
+  )
+    changedAccount();
+  if (!response.ok) throw Object.assign(new Error(), { status: response.status });
+  return response.json();
+}
+function warn(e) {
+  $('error').textContent =
+    {
+      400: '입력한 값을 확인해 주세요.',
+      403: '교사 키 또는 참여 권한을 확인해 주세요.',
+      409: '이미 사용 중인 번호이거나 끝난 방입니다. 기존 참여자는 같은 기기에서 이어 주세요.',
+      423: '다른 탭에서 이미 풀고 있어요. 원래 탭에서 이어 주세요.',
+      410: '방이 없거나 만료되었습니다.',
+      429: '잠시 후 다시 시도해 주세요.',
+    }[e.status] || '함께 플레이 서버에 연결할 수 없습니다. 연결을 확인해 주세요.';
+}
+let teacher,
+  code,
+  poll,
+  rows = [],
+  roomEnd,
+  historyTimer,
+  revision = 0;
+function clearReport() {
+  clearTimeout(historyTimer);
+  lessonCache.clear();
+  rows = [];
+  $('report').replaceChildren();
+}
+function inspectResults(done, selected) {
+  const panel = $('personalContent');
+  const numbers = selected.wrong ? [...selected.wrong].sort((a, b) => a - b) : [selected.num];
+  panel.innerHTML = selected.wrong ? `<h2>${selected.label} · 오답 학생 ${numbers.length}명</h2>` : '';
+  for (const num of numbers) {
+    const student = done.find((p) => p.num === num);
+    const match = student.types?.find(([id]) => id === selected.id);
+    const detail = document.createElement('details');
+    detail.open = numbers.length === 1;
+    detail.innerHTML =
+      `<summary>${num}번 · ${match ? match[2] + ' / ' + match[1] + '개 오답' : student.score + '점 · ' + rate(student.correct, student.answered)}</summary>` +
+      mistakesTable(student.types);
+    panel.append(detail);
+  }
+  $('personal').showModal();
+}
+$('personal').onclose = () => $('personalContent').replaceChildren();
+async function monitor(action) {
+  clearTimeout(poll);
+  const current = code;
+  const attempt = ++revision;
+  try {
+    const r = await api(action, {
+      key: teacher.key,
+      code,
+      seen: Number($('breakdown').dataset.count) || undefined,
+    });
+    if (current !== code || attempt !== revision) return;
+    $('error').textContent = '';
+    if (r.unchanged) {
+      if (r.now - r.end <= 14 * 60000)
+        poll = setTimeout(() => monitor('board'), r.now - r.end > 30000 ? 15000 : 4000);
+      return;
+    }
+    if (!r.start)
+      $('room').innerHTML =
+        `<div class="row"><div><small>${r.classId}반 · ${names[r.bank]}</small><h1>참여 코드</h1><code>${r.code}</code></div><img alt="학생 참여 QR 코드" src="${teacher.qr}"></div>`;
+    else
+      $('room').innerHTML =
+        `<small>${r.classId}반 · ${names[r.bank]} · ${r.code}</small><h1>${r.now >= r.end ? '최종 결과' : r.now < r.start ? '잠시 후 시작' : '남은 시간 ' + clock(r.end - r.now)}</h1>`;
+    if (r.start && r.now < r.end) {
+      $('room').insertAdjacentHTML(
+        'beforeend',
+        `<div class="row"><div><small>중간 합류 코드</small><br><code>${r.code}</code></div><img alt="중간 합류 QR 코드" src="${teacher.qr}"></div>`,
+      );
+    }
+    const done = r.players.filter((p) => p.answered !== undefined);
+    const ended = r.end && r.now >= r.end;
+    $('invitations').hidden = !!ended;
+    $('invite').textContent = r.inviting ? '미참여 학생 다시 초대하기' : '학생 초대 열기';
+    $('withdraw').hidden = !r.inviting;
+    $('inviteState').textContent = r.inviting
+      ? '초대 중 · 다시 초대하면 거절한 학생에게도 새 초대가 표시됩니다.'
+      : '우리 반 학생이 다른 놀 서비스를 사용하고 있어도 초대를 보낼 수 있어요.';
+    roomEnd = r.end;
+    clearTimeout(historyTimer);
+    if (ended) historyTimer = setTimeout(() => $('back').click(), Math.max(0, r.end + 900000 - r.now));
+    $('start').hidden = !!r.start;
+    $('start').disabled = !r.players.length;
+    $('stop').hidden = !r.start || ended || r.now < r.start;
+    $('back').hidden = !!r.start && !ended;
+    const live = !!r.start && !ended;
+    const results = rank(r.players, r.jump, true);
+    $('award').hidden = !ended || !results.length;
+    $('award').textContent =
+      done.length === r.players.length ? '🏆 시상식 열기' : '🏆 제출한 학생으로 시상하기';
+    const present = () => {
+      const modal = $('prizes');
+      modal.innerHTML = ceremony(r, names[r.bank]);
+      $('leaveAwards').onclick = () => modal.close();
+      $('again').onclick = present;
+      if (!modal.open) modal.showModal();
+    };
+    $('award').onclick = present;
+    $('standings').innerHTML = live ? standings(r) : '';
+    const sum = (key) => done.reduce((s, p) => s + p[key], 0);
+    $('roster').innerHTML =
+      `<h2>${r.players.length}명 참여 · ${done.length}명 제출</h2>
+      <p>${r.size}문항 · ${r.minutes}분 · ${ended ? '제출된 결과 기준' : '점수는 약 10초마다 반영됩니다.'}</p>` +
+      (done.length
+        ? tiles(
+            '평균 점수',
+            Math.round((sum('score') / done.length) * 10) / 10 + '점',
+            '전체 정답률',
+            rate(sum('correct'), sum('answered')),
+          )
+        : '') +
+      (live
+        ? `<h2>${r.jump ? '최고 높이 순위' : '점수 순위'}</h2>`
+        : table(
+            [
+              ...(ended ? ['순위'] : []),
+              '번호',
+              ...(r.jump ? ['최고 높이'] : []),
+              '점수',
+              '정답률',
+              '정답/풀이',
+              '상태',
+            ],
+            r.players
+              .sort((a, b) =>
+                ended
+                  ? (results.find((p) => p.num === a.num)?.place ?? 999) -
+                      (results.find((p) => p.num === b.num)?.place ?? 999) || a.num - b.num
+                  : a.num - b.num,
+              )
+              .map((p) => [
+                ...(ended ? [results.find((row) => row.num === p.num)?.place ?? '—'] : []),
+                ended && p.answered !== undefined
+                  ? `<button class="type-link" data-seat="${p.num}">${p.num}번 ›</button>`
+                  : p.num + '번',
+                ...(r.jump ? [(p.peak / 100).toFixed(2) + ' m'] : []),
+                p.score + '점',
+                rate(p.correct, p.answered),
+                p.answered === undefined ? '—' : p.correct + '/' + p.answered,
+                p.answered !== undefined
+                  ? p.answered === r.size
+                    ? '완료'
+                    : p.answered
+                      ? '일부 풀이'
+                      : '미응답'
+                  : p.offline
+                    ? '연결 확인'
+                    : ended
+                      ? '미제출'
+                      : r.start
+                        ? p.late
+                          ? '중간 합류'
+                          : '진행 중'
+                        : '준비 완료',
+              ]),
+          ));
+    if (ended && done.length) {
+      const root = $('breakdown');
+      if (root.dataset.count !== String(done.length)) {
+        root.dataset.count = String(done.length);
+        mountTypes(root, done, (t) => inspectResults(done, t));
+      }
+      $('roster').onclick = (event) => {
+        const target = event.target.closest('[data-seat]');
+        if (target) inspectResults(done, { num: Number(target.dataset.seat) });
+      };
+    }
+    if (ended && (done.length === r.players.length || r.now - r.end > 14 * 60000)) return;
+  } catch (e) {
+    if (current !== code || attempt !== revision) return;
+    warn(e);
+    if ([403, 410].includes(e.status)) {
+      $('back').click();
+      warn(e);
+      return;
+    }
+  }
+  if (code === current)
+    poll = setTimeout(
+      () => monitor('board'),
+      roomEnd && Date.now() < roomEnd ? 8000 : roomEnd && Date.now() > roomEnd + 30000 ? 15000 : 4000,
+    );
+}
+for (const action of ['invite', 'withdraw']) {
+  $(action).onclick = async () => {
+    $('invite').disabled = $('withdraw').disabled = true;
+    try {
+      await monitor(action);
+    } finally {
+      $('invite').disabled = $('withdraw').disabled = false;
+    }
+  };
+}
+$('start').onclick = () => monitor('start');
+$('stop').onclick = () => {
+  if (confirm('지금까지 푼 결과로 마칠까요?')) monitor('stop');
+};
+$('back').onclick = $('return').onclick = () => {
+  clearTimeout(poll);
+  $('invitations').hidden = true;
+  code = null;
+  teacher = null;
+  clearReport();
+  $('prizes').close();
+  $('prizes').replaceChildren();
+  $('award').onclick = null;
+  $('standings').replaceChildren();
+  $('personal').close();
+  $('roster').onclick = null;
+  delete $('breakdown').dataset.count;
+  for (const id of ['roster', 'room', 'report', 'breakdown']) $(id).replaceChildren();
+  show('home');
+};
+const lessonCache = new Map();
+function report() {
+  const bank = $('filter').value;
+  const filtered = rows.filter((r) => !bank || r.bank === bank);
+  const students = new Map();
+  for (const r of filtered) {
+    if (!students.has(r.num)) students.set(r.num, []);
+    students.get(r.num).push(r);
+  }
+  $('report').innerHTML =
+    `<h2>${teacher.classId}반 · ${students.size}명</h2>` +
+    (students.size
+      ? '<div id="allTypes"></div>' +
+        '<h2>학생별 학습 기록</h2><p>번호를 펼치면 유형별로 가장 최근에 푼 수업과 누적 결과를 볼 수 있어요. 두 수업 이상에서 틀린 유형은 횟수를 강조합니다. 풀이 수가 적을 때는 더 풀어 본 뒤 판단해 주세요.</p><label>오답이 있는 학생 찾기<select id="focus"><option value="">전체 학생</option></select></label><div id="students"></div>'
+      : '이 기간에 제출한 기록이 없습니다.');
+  if (!students.size) return;
+  const focus = $('focus');
+  for (const t of combine(filtered))
+    if (t.miss) focus.add(new Option(t.label + ' · ' + t.wrong.size + '명', t.id));
+  function renderStudents() {
+    const selected = focus.value;
+    const target = $('students');
+    target.replaceChildren();
+    for (const [num, list] of [...students].sort(([a], [b]) => a - b)) {
+      const types = combine(list);
+      const match = types.find((t) => t.id === Number(selected));
+      if (selected !== '' && !match?.miss) continue;
+      const total = (key) => list.reduce((s, r) => s + r[key], 0);
+      const recent = list[0];
+      const note =
+        selected !== ''
+          ? `선택 유형 ${match.miss}/${match.n}개 오답`
+          : types
+              .filter((t) => t.miss)
+              .slice(0, 2)
+              .map((t) => t.label + ' ' + t.miss + '/' + t.n + '개 오답')
+              .join(' · ');
+      const panel = document.createElement('details');
+      panel.innerHTML =
+        `<summary>${num}번 · ${total('sessions')}회 · 누적 ${rate(total('correct'), total('answered'))} · 최근 ${rate(...recent.latest)}<span class="hint">${note}</span></summary>` +
+        studentTypes(list) +
+        '<button class="light">수업별 결과 보기</button>';
+      const button = panel.querySelector('button');
+      button.onclick = async () => {
+        button.disabled = true;
+        try {
+          if (!lessonCache.has(num)) {
+            const data = await api('history', { ...teacher, num, previous: $('year').selectedIndex === 1 });
+            if (!button.isConnected) return;
+            lessonCache.set(num, data.rows);
+          }
+          button.insertAdjacentHTML(
+            'afterend',
+            lessons(
+              lessonCache.get(num).filter((r) => !bank || r.bank === bank),
+              names,
+            ),
+          );
+          button.remove();
+        } catch (e) {
+          warn(e);
+          button.disabled = false;
+        }
+      };
+      target.append(panel);
+    }
+  }
+  mountTypes($('allTypes'), filtered, (t) => {
+    focus.value = String(t.id);
+    renderStudents();
+    focus.focus();
+    focus.scrollIntoView({ block: 'start' });
+  });
+  focus.onchange = renderStudents;
+  renderStudents();
+}
+async function history() {
+  const context = teacher;
+  clearReport();
+  const data = await api('history', { ...teacher, previous: $('year').selectedIndex === 1 });
+  if (teacher !== context) return;
+  rows = data.rows;
+  show('records');
+  report();
+  if (rows.length) {
+    const expires = rows.reduce((min, r) => Math.min(min, r.expires), Infinity);
+    // Clear an unattended teacher screen even when the tab remains open.
+    historyTimer = setTimeout(
+      () => $('return').click(),
+      Math.min(15 * 60000, Math.max(0, expires - data.now)),
+    );
+  }
+}
+$('filter').onchange = report;
+$('year').onchange = async () => {
+  $('year').disabled = true;
+  try {
+    await history();
+  } catch (e) {
+    warn(e);
+  } finally {
+    $('year').disabled = false;
+  }
+};
+$('setup').onsubmit = async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  teacher = { key: f.get('key'), classId: +f.get('classId') };
+  for (const b of e.target.querySelectorAll('button')) b.disabled = true;
+  try {
+    if (e.submitter?.value === 'history') await history();
+    else {
+      const room =
+        e.submitter?.value === 'resume'
+          ? await api('board', { key: teacher.key, code: f.get('resume'), includeQR: true })
+          : await api('create', {
+              ...teacher,
+              bank: f.get('bank'),
+              jump: f.get('game') === 'jump',
+              size: +f.get('size'),
+              minutes: +f.get('minutes'),
+            });
+      teacher.classId = room.classId;
+      e.target.elements.resume.value = room.code;
+      code = room.code;
+      teacher.qr = room.qr;
+      show('board');
+      await monitor('board');
+    }
+    e.target.elements.key.value = '';
+  } catch (e2) {
+    warn(e2);
+  } finally {
+    for (const b of e.target.querySelectorAll('button')) b.disabled = false;
+  }
+};
+
+const stage = $('stage');
+const imagePath = (file) => '../quiz/nets/' + file;
+async function prepare(room) {
+  if (!Object.hasOwn(names, room.bank)) throw Error();
+  const response = await fetch('../quiz/data/' + room.bank);
+  const bank = room.bank.endsWith('.csv')
+    ? parseCsvQuestionBank(await response.text()).bank
+    : await response.json();
+  const questions = room.order.map((i) => bank.questions[i]);
+  const files = new Set(
+    questions
+      .flatMap((q) => [q.type === 'validity' ? '' : q.question, ...(q.choices || [])])
+      .filter((f) => f?.endsWith('.svg')),
+  );
+  await Promise.all(
+    [...files].map(
+      (file) =>
+        new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = resolve;
+          image.onerror = reject;
+          image.src = imagePath(file);
+        }),
+    ),
+  );
+  return questions;
+}
+function play(room, questions, release) {
+  show('game');
+  const { num, token, code } = room;
+  const auth = { num, token, code };
+  const ids = questions.map(typeId);
+  room.mistakes ??= {};
+  let offset = room.now - Date.now(),
+    sent = 0,
+    done = false,
+    playing = false,
+    scoring = false;
+  const now = () => Date.now() + offset;
+  const persist = () =>
+    recovery.remember(room, now()).catch(() => {
+      $('sync').textContent = '이 기기에 이어하기를 저장할 수 없어요.';
+    });
+  const forget = () => {
+    recovery.forget(room);
+    release();
+  };
+  const score = () => room.correct * 10;
+  let stopClimb;
+  const heights = () => (room.jump ? { height: room.climb?.height || 0, peak: room.climb?.peak || 0 } : {});
+  function record(result) {
+    const id = ids[room.answered];
+    if (!result.correct) room.mistakes[id] = (room.mistakes[id] || 0) + 1;
+    room.answered++;
+    room.correct += Number(result.correct);
+    persist();
+  }
+  const engine = createQuizEngine({
+    questionBank: { questions: questions.slice(room.answered) },
+    settings: {
+      selectionMode: 'sequential',
+      questionCount: room.size - room.answered,
+      score: { base: 10 },
+      shuffleChoices: false,
+    },
+  });
+  function update(state) {
+    if (done) return;
+    offset = state.now - Date.now();
+    if (!room.start && state.start) room.start = state.start;
+    if (state.end && room.end !== state.end) {
+      room.end = Math.min(room.end || Infinity, state.end);
+      persist();
+    }
+    room.now = state.now;
+  }
+  async function listen() {
+    while (!done) {
+      try {
+        const response = await api('wait', { ...auth, end: room.end });
+        update(response);
+        if (!done) $('sync').textContent = '';
+        if (response.end && response.now >= response.end) return;
+      } catch (e) {
+        if (done) return;
+        if ([403, 410].includes(e.status)) {
+          warn(e);
+          forget();
+          done = true;
+          clearInterval(timer);
+          stage.textContent = '참여가 종료되었어요.';
+          return;
+        }
+        $('sync').textContent = '연결을 복구하고 있어요. 계속 풀어도 됩니다.';
+        await sleep(3000);
+      }
+    }
+  }
+  async function send() {
+    if (done) return;
+    const payload = { score: score(), ...heights() };
+    const value = JSON.stringify(payload);
+    if (playing && sent !== value && !scoring) {
+      scoring = true;
+      try {
+        update(await api('score', { ...auth, ...payload }));
+        sent = value;
+      } catch {
+        if (!done) $('sync').textContent = '점수를 다음 갱신 때 다시 보냅니다.';
+      } finally {
+        scoring = false;
+      }
+    }
+    if (!done) setTimeout(send, 10000);
+  }
+  async function finish() {
+    if (done || locked) return;
+    done = true;
+    clearInterval(timer);
+    stopClimb?.();
+    $('game').classList.remove('climbing');
+    room.finished = true;
+    persist();
+    stage.innerHTML =
+      `<small>${names[room.bank]} · ${num}번</small><h1>도전 완료!</h1>` +
+      tiles('내 점수', score() + '점', '정답률', rate(room.correct, room.answered)) +
+      `<p>정답 ${room.correct}개 · 풀이 ${room.answered}개 · 미응답 ${room.size - room.answered}개</p>`;
+    stage.insertAdjacentHTML(
+      'beforeend',
+      (room.jump ? '<h2>최고 높이 ' + (heights().peak / 100).toFixed(2) + ' m</h2>' : '') +
+        '<h2>내 오답 유형</h2>' +
+        mistakesTable(localTypes(ids.slice(0, room.answered), room.mistakes)),
+    );
+    $('sync').textContent = '결과 제출 중…';
+    let delay = 1000;
+    while (now() < room.end + 15 * 60000) {
+      try {
+        await api('finish', {
+          ...auth,
+          ...heights(),
+          correct: room.correct,
+          answered: room.answered,
+          misses: encodeMistakes(ids.slice(0, room.answered), room.mistakes),
+        });
+        forget();
+        $('sync').textContent = '선생님께 결과를 보냈어요.';
+        stage.insertAdjacentHTML('beforeend', '<a href="./">나가기</a>');
+        return;
+      } catch (e) {
+        if ([400, 403, 410].includes(e.status)) break;
+        $('sync').textContent = '제출을 다시 시도하고 있어요. 이 창을 열어 두세요.';
+        await sleep(delay);
+        delay = Math.min(delay * 2, 15000);
+      }
+    }
+    forget();
+    $('sync').textContent = '제출하지 못했습니다. 이 화면을 선생님께 보여 주세요.';
+  }
+  function question() {
+    if (done) return;
+    const q = engine.nextQuestion();
+    if (!q) return finish();
+    stage.innerHTML = `<div class="row"><strong>${room.answered + 1} / ${room.size}</strong><b id="time"></b><strong>${score()}점</strong></div>
+      <h2 id="prompt"></h2><div id="figure"></div><div class="choices" id="choices"></div><p role="status" id="feedback"></p>`;
+    $('prompt').textContent = q.prompt;
+    if (q.question && q.type !== 'validity') {
+      const img = new Image();
+      img.src = imagePath(q.question);
+      img.alt = q.questionAlt || '문제 그림';
+      $('figure').append(img);
+    }
+    const answer = (choice, button) => {
+      if (done || now() >= room.end) return;
+      const result = engine.submitAnswer(choice);
+      if (!result) return;
+      record(result);
+      for (const b of $('choices').querySelectorAll('button,input')) b.disabled = true;
+      button.classList.add(result.correct ? 'good' : 'bad');
+      $('feedback').textContent = result.correct ? '정답이에요! +10점' : '아쉬워요. 다음 문제에 도전해요.';
+      if (room.answered === room.size) finish();
+      else setTimeout(question, 750);
+    };
+
+    if (q.renderKind === 'text_short_answer') {
+      const form = document.createElement('form');
+      form.innerHTML =
+        '<label>내 답<input required maxlength="60" autocomplete="off"></label><button>답 확인</button>';
+      const input = form.querySelector('input');
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        if (input.value.trim()) answer(input.value.trim(), form.querySelector('button'));
+      };
+      $('choices').append(form);
+      input.focus();
+      return;
+    }
+    for (const [i, choice] of q.choices.entries()) {
+      const button = document.createElement('button');
+      if (q.renderKind === 'text_choice') button.textContent = choice;
+      else {
+        const img = new Image();
+        img.src = imagePath(choice);
+        img.alt = i + 1 + '번';
+        button.append(img);
+      }
+      button.onclick = () => answer(choice, button);
+      $('choices').append(button);
+    }
+  }
+  function tick() {
+    if (!room.start) {
+      if (now() - room.joined >= 30 * 60000) {
+        done = true;
+        clearInterval(timer);
+        forget();
+        stage.textContent = '대기 시간이 끝났어요.';
+      }
+      return;
+    }
+    if (now() >= room.end || (!room.jump && room.answered === room.size) || room.finished) return finish();
+    if (now() < room.start) {
+      stage.innerHTML = '<h1>' + Math.ceil((room.start - now()) / 1000) + '</h1>';
+      return;
+    }
+    if (!playing) {
+      playing = true;
+      if (room.jump) {
+        $('game').classList.add('climbing');
+        stopClimb = startClimb(stage, room, engine, record, persist);
+      } else question();
+      setTimeout(send, 8000 + Math.random() * 2000);
+    }
+    if ($('time')) $('time').textContent = clock(room.end - now());
+  }
+  stage.innerHTML = `<small>${names[room.bank]} · ${room.size}문항</small><h1>${num}번 준비 완료!</h1><p>선생님이 시작하기를 기다리고 있어요.</p>`;
+  const timer = setInterval(tick, 200);
+  window.addEventListener(
+    'pagehide',
+    () => {
+      done = true;
+      clearInterval(timer);
+      release();
+    },
+    { once: true },
+  );
+  room.joined ??= room.now;
+  persist();
+  tick();
+  listen();
+}
+async function enter(seat, automatic = false) {
+  await recovery.seatLock(seat, async (release) => {
+    const saved = await recovery.checkpoint(seat);
+    if (saved) {
+      try {
+        const state = await api('state', { code: seat.code, num: seat.num, token: saved.token });
+        const received = Date.now();
+        if (state.submitted) {
+          recovery.forget(saved);
+          throw Object.assign(new Error(), { status: 409 });
+        }
+        const questions = await prepare(state);
+        const attempted = questions.slice(0, saved.answered).map(typeId);
+        const wrong = saved.mistakes || {};
+        const counts = new Map();
+        for (const id of attempted) counts.set(id, (counts.get(id) || 0) + 1);
+        let total = 0;
+        for (const [id, count] of counts) {
+          const n = wrong[id] ?? 0;
+          if (!Number.isInteger(n) || n < 0 || n > count) throw Object.assign(new Error(), { status: 400 });
+          total += n;
+        }
+        if (total !== saved.answered - saved.correct || saved.answered > state.size)
+          throw Object.assign(new Error(), { status: 400 });
+        play({ ...saved, ...state, now: state.now + Date.now() - received }, questions, release);
+        return;
+      } catch (error) {
+        if ([403, 410].includes(error.status)) recovery.forget(saved);
+        throw error;
+      }
+    }
+    if (automatic) {
+      release();
+      return;
+    }
+    const preview = await api('preview', seat);
+    const questions = await prepare(preview);
+    const room = await api('join', { ...seat, late: true });
+    play({ ...room, num: seat.num, answered: 0, correct: 0 }, questions, release);
+  });
+}
+$('join').onsubmit = async (e) => {
+  e.preventDefault();
+  const button = e.target.querySelector('button');
+  button.disabled = true;
+  button.textContent = '문제 준비 중…';
+  const f = new FormData(e.target);
+  const auth = { code: f.get('code'), num: identity.num };
+  try {
+    await enter(auth);
+  } catch (error) {
+    warn(error);
+  } finally {
+    button.disabled = false;
+    button.textContent = '참여하기';
+  }
+};
+const roomCode = new URLSearchParams(location.search).get('code');
+const qr = /^\d{6}$/.test(roomCode || '') ? roomCode : null;
+$('loginLink').href = apiOrigin + (qr ? '/student' : '/login');
+let checking = false;
+async function verify() {
+  if (checking || locked || document.hidden) return;
+  checking = true;
+  try {
+    const user = await api('identity');
+    if (identity) {
+      if (user.scope !== identity.scope) return changedAccount();
+      $('checking').hidden = true;
+      document.documentElement.style.visibility = '';
+      return;
+    }
+    const { role, num, scope } = user;
+    if (role === 'student') {
+      if (!globalThis.crypto?.subtle) {
+        $('loginStatus').textContent = '안전한 이어하기를 위해 HTTPS 주소로 접속해 주세요.';
+        return;
+      }
+      recovery = await createRecovery({ ...user, trial });
+    }
+    identity = { role, num, scope };
+    $('error').textContent = '';
+    $('join').hidden = role !== 'student';
+    $('teacher').hidden = role !== 'teacher';
+    $('teacher').open = role === 'teacher';
+    if (role === 'teacher') {
+      $('keyField').hidden = !user.requiresKey;
+      $('setup').elements.key.required = user.requiresKey;
+      for (const [file, label] of Object.entries(names)) {
+        if (user.banks.includes(file)) $('setup').elements.bank.add(new Option(label, file));
+        $('filter').add(new Option(label, file));
+      }
+    } else {
+      $('join').elements.code.value = qr || '';
+      $('join').elements.num.value = num;
+      const saved = await recovery.checkpoint(qr ? { code: qr, num } : undefined);
+      if (saved && saved.num === num) {
+        try {
+          await enter({ code: saved.code, num }, true);
+          if (!$('game').hidden) return;
+        } catch (error) {
+          warn(error);
+        }
+      }
+    }
+    const warning = $('error').textContent;
+    show('home');
+    $('error').textContent = warning;
+  } catch (error) {
+    if (identity) {
+      if (error.status === 401 || error.status === 403) return changedAccount();
+      // Do not reveal an old account's screen on a shared device until verified.
+      if (document.documentElement.style.visibility === 'hidden') {
+        $('checking').hidden = false;
+        setTimeout(verify, 3000);
+      }
+      return;
+    }
+    $('loginStatus').textContent =
+      error.status === 401
+        ? qr
+          ? '참여 코드 ' + qr + ' · 학생 계정으로 로그인한 뒤 이 화면으로 돌아와 주세요.'
+          : '학생 또는 교사 계정으로 로그인해 주세요.'
+        : error.status === 403
+          ? '학급에 등록된 학생 또는 교사 계정으로 로그인해 주세요.'
+          : '로그인 상태를 확인하지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.';
+    $('loginActions').hidden = false;
+  } finally {
+    checking = false;
+  }
+}
+$('checkLogin').onclick = verify;
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) changedAccount();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && identity) document.documentElement.style.visibility = 'hidden';
+  if (!document.hidden) verify();
+});
+window.addEventListener('focus', verify);
+purgeExpired();
+verify();

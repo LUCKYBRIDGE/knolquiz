@@ -1,0 +1,255 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #eef5fc;
+  color: #173755;
+  font:
+    17px/1.55 system-ui,
+    sans-serif;
+  margin: 0;
+  word-break: keep-all;
+}
+header,
+main {
+  max-width: 840px;
+  margin: auto;
+  padding: 16px;
+}
+header,
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+a,
+small {
+  color: #1463ac;
+  font-weight: 800;
+  text-decoration: none;
+}
+section {
+  background: white;
+  border-radius: 24px;
+  padding: clamp(16px, 4vw, 36px);
+  box-shadow: 0 10px 32px #23558912;
+}
+#home {
+  max-width: 520px;
+  margin: auto;
+}
+h1,
+h2 {
+  margin: 6px 0 14px;
+  line-height: 1.32;
+  font-size: clamp(23px, 4vw, 32px);
+}
+h2 {
+  font-size: 21px;
+  margin-top: 24px;
+}
+label,
+summary {
+  font-weight: 700;
+  display: block;
+  margin: 14px 0 6px;
+}
+summary {
+  cursor: pointer;
+  color: #155eb0;
+  padding: 10px 0;
+}
+details {
+  border-top: 1px solid #dce6f1;
+  margin-top: 20px;
+}
+button,
+input,
+select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #bacde0;
+  padding: 12px;
+  border-radius: 12px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  margin-top: 6px;
+}
+button {
+  background: #155eb0;
+  color: white;
+  font-weight: 750;
+  border: 0;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.light,
+.tile {
+  background: #eaf4ff;
+  color: #174c80;
+}
+.pair,
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tile {
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+}
+.tile b {
+  display: block;
+  font-size: clamp(22px, 4vw, 34px);
+}
+p {
+  font-size: 15px;
+  color: #48627b;
+}
+#error {
+  color: #a12b26;
+  text-align: center;
+  font-weight: 700;
+}
+#stage {
+  text-align: center;
+}
+#stage img {
+  max-height: 26vh;
+  max-width: 100%;
+  display: block;
+  margin: auto;
+}
+.choices button {
+  background: white;
+  border: 2px solid #bfd4e9;
+  color: #173755;
+  min-height: 68px;
+  font-size: 20px;
+}
+.choices img {
+  height: 16vh;
+  width: 100%;
+  object-fit: contain;
+}
+.choices button.good {
+  border-color: #00856a;
+  background: #e2fff5;
+}
+.choices button.bad {
+  border-color: #be4339;
+  background: #fff0ee;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: center;
+  font-size: clamp(13px, 2vw, 17px);
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 10px 2px;
+  border-bottom: 1px solid #e2edf7;
+}
+th {
+  color: #426589;
+}
+#room img {
+  width: min(35vw, 180px);
+}
+code {
+  font: bold clamp(30px, 6vw, 50px) system-ui;
+  letter-spacing: 0.08em;
+  color: #155eb0;
+}
+@media (max-width: 500px) {
+  main {
+    padding: 6px;
+  }
+  header {
+    padding: 10px;
+  }
+  .tile {
+    padding: 10px;
+  }
+  body {
+    font-size: 16px;
+  }
+}
+.hint {
+  display: block;
+  font-size: 0.9em;
+  color: #53677d;
+  font-weight: 500;
+}
+.repeat {
+  color: #973909;
+  background: #ffefda;
+  border-radius: 6px;
+  padding: 2px 5px;
+}
+#records table {
+  overflow-wrap: anywhere;
+}
+#students details {
+  padding-bottom: 8px;
+}
+#students summary {
+  cursor: pointer;
+}
+#students table + table {
+  margin-top: 1rem;
+}
+.choices form {
+  grid-column: 1 / -1;
+}
+.type-link {
+  color: #104c8a;
+  background: #eaf4ff;
+  margin: 0;
+  padding: 9px 6px;
+  width: auto;
+  min-height: 40px;
+}
+.type-link:hover,
+.type-link:focus-visible {
+  background: #cfe6ff;
+}
+#personal {
+  width: min(560px, 94vw);
+  max-height: 84dvh;
+  border: 0;
+  border-radius: 20px;
+  padding: 20px;
+  color: inherit;
+}
+#personal::backdrop {
+  background: #17375588;
+}
+#personal form {
+  position: sticky;
+  top: 0;
+  background: white;
+}
+#personal summary::after,
+#students summary::after {
+  content: ' 펼치기';
+  font-size: 0.8em;
+}
+#personal details[open] summary::after,
+#students details[open] summary::after {
+  content: ' 접기';
+}
+#focus {
+  scroll-margin-top: 64px;
+}
+#stage table {
+  margin-bottom: 20px;
+}

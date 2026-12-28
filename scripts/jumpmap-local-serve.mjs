@@ -117,6 +117,22 @@ const server = http.createServer((req, res) => {
   try {
     const reqPath = req.url || '/';
     const pathname = decodeURIComponent(reqPath.split('?')[0].split('#')[0] || '/');
+    if (pathname.startsWith('/api/together/') && process.env.QUIZ_API_PORT) {
+      const upstream = http.request({
+        host: '127.0.0.1', port: Number(process.env.QUIZ_API_PORT), method: req.method,
+        path: reqPath, headers: {
+          origin: req.headers.origin || '', 'content-type': req.headers['content-type'] || '',
+          cookie: (req.headers.cookie || '').split(';').map(c => c.trim()).filter(c => c.startsWith('knolstory-next-session=')).join('; ')
+        }
+      }, (reply) => {
+        res.writeHead(reply.statusCode, reply.headers);
+        reply.pipe(res);
+      });
+      upstream.on('error', () => res.writeHead(503).end('{}'));
+      res.on('close', () => upstream.destroy());
+      req.pipe(upstream);
+      return;
+    }
     if (pathname === '/__jumpmap/plates.json') {
       const files = listPlateFiles();
       res.statusCode = 200;

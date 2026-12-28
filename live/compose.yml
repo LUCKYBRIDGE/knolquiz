@@ -1,0 +1,37 @@
+name: knolquiz-together
+services:
+  quiz-together:
+    image: knolquiz-together:${QUIZ_TAG:?use the reviewed revision}
+    build:
+      context: ..
+      dockerfile: live/Dockerfile
+    networks: [classroom]
+    environment:
+      QUIZ_ORIGIN: https://knolquiz.com
+      QUIZ_STORY_ORIGIN: https://story.knolquiz.com
+      QUIZ_INVITE_ORIGINS: https://art.knolquiz.com,https://discuss.knolquiz.com,https://santa.knolquiz.com,https://rollingpaper.knolquiz.com,https://manito.knolquiz.com
+    volumes: [quiz-data:/data]
+    read_only: true
+    user: "1000:1000"
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.50
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      options:
+        max-size: "5m"
+        max-file: "2"
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:5189/api/together/identity',{method:'POST',headers:{origin:'https://knolquiz.com','content-type':'application/json'},body:'{}'}).then(r=>process.exit(r.status===401?0:1))"]
+      interval: 45s
+      start_interval: 2s
+      timeout: 5s
+      start_period: 10s
+volumes:
+  quiz-data: {}
+networks:
+  classroom:
+    external: true
+    name: knolstory-next-production_service

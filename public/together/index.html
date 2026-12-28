@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="together-api-origin" content="" />
+  <title>함께 플레이 · 놀퀴즈</title>
+  <link rel="stylesheet" href="./style.css" /><link rel="stylesheet" href="./board.css" />
+  <header><a href="../">← 놀퀴즈</a><strong>함께 플레이</strong></header>
+  <p id="checking" hidden role="status" style="visibility: visible; text-align: center">
+    연결되면 로그인 계정을 다시 확인해요.
+  </p>
+  <main>
+    <section id="signin">
+      <h1>함께 플레이</h1>
+      <p id="loginStatus" role="status">로그인을 확인하고 있어요.</p>
+      <div id="loginActions" hidden>
+        <a id="loginLink" href="/login" target="_blank" rel="noopener noreferrer">로그인하기 ↗</a>
+        <button id="checkLogin">로그인 후 계속하기</button>
+      </div>
+    </section>
+    <section id="home" hidden>
+      <form id="join" hidden>
+        <small>학생</small>
+        <h1>친구들과 함께 풀어요</h1>
+        <label
+          >참여 코드<input
+            name="code"
+            required
+            pattern="[0-9]{6}"
+            inputmode="numeric"
+            maxlength="6"
+            placeholder="숫자 6자리"
+        /></label>
+        <label
+          >내 번호<input name="num" readonly required type="number" min="1" max="99" inputmode="numeric"
+        /></label>
+        <p>
+          도중에 들어와도 남은 시간 동안 풀 수 있어요. 같은 기기와 브라우저에서 내 계정으로 다시 로그인하면
+          이어서 풀어요.
+        </p>
+        <button>참여하기</button>
+      </form>
+      <details id="teacher" hidden>
+        <summary>교사 · 방 만들기와 학습 기록</summary>
+        <form id="setup">
+          <label id="keyField"
+            >교사 전용 키<input name="key" type="password" required autocomplete="off"
+          /></label>
+          <label>학급 번호 <input name="classId" type="number" value="1" required min="1" max="99" /></label>
+          <label
+            >경기 방식<select name="game">
+              <option value="quiz">퀴즈 · 점수</option>
+              <option value="jump">점프맵 · 최고 높이</option>
+            </select></label
+          ><label>콘텐츠<select name="bank"></select></label>
+          <div class="pair">
+            <label
+              >문항 수<select name="size">
+                <option>5</option>
+                <option selected>10</option>
+                <option>20</option>
+                <option>30</option>
+              </select></label
+            >
+            <label
+              >제한 시간(분)<select name="minutes">
+                <option>3</option>
+                <option selected>5</option>
+                <option>10</option>
+                <option>15</option>
+              </select></label
+            >
+          </div>
+          <p>
+            모두 같은 문제를 풀어요. 한 문제당 10점입니다. 점프맵에서는 퀴즈로 점프 게이지를 채우고, 시간 안에
+            가장 높이 올라가세요.
+          </p>
+          <button value="create">방 만들기</button
+          ><button class="light" value="history">학습 기록 보기</button>
+          <details>
+            <summary>기존 방 다시 열기</summary>
+            <label>참여 코드<input name="resume" inputmode="numeric" maxlength="6" /></label>
+            <button class="light" value="resume">다시 열기</button>
+          </details>
+        </form>
+      </details>
+    </section>
+    <section id="board" hidden>
+      <aside id="station">
+        <div id="room"></div>
+        <div class="pair">
+          <button id="start">함께 시작하기</button><button id="stop" class="light">지금 종료</button>
+        </div>
+        <div id="invitations" hidden>
+          <button class="light" id="invite">학생 초대 열기</button>
+          <button class="light" id="withdraw" hidden>초대 닫기</button>
+          <p id="inviteState" role="status"></p>
+        </div>
+        <button id="award" hidden>🏆 시상식 열기</button>
+        <button id="back" class="light">교사 메뉴</button>
+      </aside>
+      <div>
+        <div id="roster"></div>
+        <div id="standings"></div>
+        <div id="breakdown"></div>
+      </div>
+      <dialog id="prizes" aria-label="트로피 시상식"></dialog>
+    </section>
+    <section id="records" hidden>
+      <h1>학습 기록</h1>
+      <p>3월부터 이듬해 2월까지의 기록은 이듬해 4월 1일에 삭제됩니다. 정답률은 실제로 푼 문항 기준입니다.</p>
+      <div class="pair">
+        <label
+          >학년도<select id="year">
+            <option>이번 학년도</option>
+            <option>지난 학년도</option>
+          </select></label
+        >
+        <label
+          >콘텐츠<select id="filter">
+            <option value="">전체</option>
+          </select></label
+        >
+      </div>
+      <div id="report"></div>
+      <button id="return" class="light">교사 메뉴</button>
+    </section>
+    <section id="game" hidden>
+      <div id="stage"></div>
+      <p id="sync" role="status"></p>
+    </section>
+    <dialog id="personal">
+      <form method="dialog"><button class="light">닫기</button></form>
+      <div id="personalContent"></div>
+    </dialog>
+    <p id="error" role="alert"></p>
+  </main>
+  <script type="module" src="./app.js"></script>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 480 216" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#172e48">
+<title>모은 캔 수 (개) 가 10, 나 14, 다 ?, 라 17</title>
+<rect width="480" height="216" fill="white"/>
+<text x="240" y="29" font-size="26">모은 캔 수 (개)</text><rect x="10" y="39" width="112" height="63" rx="5" fill="#cfe7ff"/><rect x="10" y="105" width="112" height="80" rx="5" fill="#eef5fb"/><text x="67.5" y="79" font-size="30">가</text><text x="67.5" y="157" font-size="36">10</text>
+<rect x="125" y="39" width="112" height="63" rx="5" fill="#cfe7ff"/><rect x="125" y="105" width="112" height="80" rx="5" fill="#eef5fb"/><text x="182.5" y="79" font-size="30">나</text><text x="182.5" y="157" font-size="36">14</text>
+<rect x="240" y="39" width="112" height="63" rx="5" fill="#cfe7ff"/><rect x="240" y="105" width="112" height="80" rx="5" fill="#eef5fb"/><text x="297.5" y="79" font-size="30">다</text><text x="297.5" y="157" font-size="36">?</text>
+<rect x="355" y="39" width="112" height="63" rx="5" fill="#cfe7ff"/><rect x="355" y="105" width="112" height="80" rx="5" fill="#eef5fb"/><text x="412.5" y="79" font-size="30">라</text><text x="412.5" y="157" font-size="36">17</text>
+</svg>

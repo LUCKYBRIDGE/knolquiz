@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 480 216" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#172e48">
+<title>한 줄은 1 L. 1일 4칸 중 3칸, 2일 4칸 중 3칸, 3일 4칸 중 3칸, 4일 4칸 중 3칸</title>
+<rect width="480" height="216" fill="white"/>
+<text x="240" y="27" font-size="23">한 줄 = 1 L  ·  진한 칸 = 사용량</text><text x="56" y="62.75" font-size="27">1일</text><rect x="110" y="36" width="81" height="35.5" rx="5" fill="#106c73"/><rect x="194" y="36" width="81" height="35.5" rx="5" fill="#106c73"/><rect x="278" y="36" width="81" height="35.5" rx="5" fill="#106c73"/><rect x="362" y="36" width="81" height="35.5" rx="5" fill="#dbe6ee"/>
+<text x="56" y="106.25" font-size="27">2일</text><rect x="110" y="79.5" width="81" height="35.5" rx="5" fill="#106c73"/><rect x="194" y="79.5" width="81" height="35.5" rx="5" fill="#106c73"/><rect x="278" y="79.5" width="81" height="35.5" rx="5" fill="#106c73"/><rect x="362" y="79.5" width="81" height="35.5" rx="5" fill="#dbe6ee"/>
+<text x="56" y="149.75" font-size="27">3일</text><rect x="110" y="123" width="81" height="35.5" rx="5" fill="#106c73"/><rect x="194" y="123" width="81" height="35.5" rx="5" fill="#106c73"/><rect x="278" y="123" width="81" height="35.5" rx="5" fill="#106c73"/><rect x="362" y="123" width="81" height="35.5" rx="5" fill="#dbe6ee"/>
+<text x="56" y="193.25" font-size="27">4일</text><rect x="110" y="166.5" width="81" height="35.5" rx="5" fill="#106c73"/><rect x="194" y="166.5" width="81" height="35.5" rx="5" fill="#106c73"/><rect x="278" y="166.5" width="81" height="35.5" rx="5" fill="#106c73"/><rect x="362" y="166.5" width="81" height="35.5" rx="5" fill="#dbe6ee"/>
+</svg>

@@ -1,0 +1,7 @@
+**
+!live/*.mjs
+!live/package*.json
+live/*.test.mjs
+!public/quiz/core/**
+!public/quiz/data/**
+!public/together/types.js

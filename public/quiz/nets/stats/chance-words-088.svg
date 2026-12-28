@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 480 216" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#172e48">
+<title>왼쪽부터 0, 1/2, 1을 표시한 가능성 선에서 표시점은 왼쪽 끝</title>
+<rect width="480" height="216" fill="white"/>
+<path d="M48 103H432 M48 85V120 M240 85V120 M432 85V120" fill="none" stroke="#264563" stroke-width="6"/><text x="48" y="166" font-size="32">0</text><text x="240" y="166" font-size="32">1/2</text><text x="432" y="166" font-size="32">1</text><path d="M48 78l-20 -30h40Z" fill="#bb481e"/><circle cx="48" cy="103" r="12" fill="#bb481e"/>
+</svg>

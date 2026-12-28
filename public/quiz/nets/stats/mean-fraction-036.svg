@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 480 216" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#172e48">
+<title>한 줄은 1 L. 가 4칸 중 1칸, 나 4칸 중 3칸</title>
+<rect width="480" height="216" fill="white"/>
+<text x="240" y="27" font-size="23">한 줄 = 1 L  ·  진한 칸 = 주스</text><text x="56" y="67.5" font-size="27">가</text><rect x="110" y="36" width="81" height="45" rx="5" fill="#106c73"/><rect x="194" y="36" width="81" height="45" rx="5" fill="#dbe6ee"/><rect x="278" y="36" width="81" height="45" rx="5" fill="#dbe6ee"/><rect x="362" y="36" width="81" height="45" rx="5" fill="#dbe6ee"/>
+<text x="56" y="154.5" font-size="27">나</text><rect x="110" y="123" width="81" height="45" rx="5" fill="#106c73"/><rect x="194" y="123" width="81" height="45" rx="5" fill="#106c73"/><rect x="278" y="123" width="81" height="45" rx="5" fill="#106c73"/><rect x="362" y="123" width="81" height="45" rx="5" fill="#dbe6ee"/>
+</svg>

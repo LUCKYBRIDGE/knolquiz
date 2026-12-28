@@ -9,6 +9,12 @@
       (function () {
         try {
           var params = new URLSearchParams(window.location.search);
+          if(params.get('together')==='1' && window !== parent && location.origin===parent.location.origin && parent.knolQuizClimb){
+            window.knolQuizClimb=parent.knolQuizClimb;
+            // This embedded game never reads or writes the solo launcher or editor draft.
+            const memory=new Map();
+            Object.defineProperty(window,'localStorage',{value:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)}});
+          }
           if (params.get('launchMode') === 'play') {
             document.documentElement.classList.add('jumpmap-play-launch');
           }
