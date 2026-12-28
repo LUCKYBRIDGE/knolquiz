@@ -1,0 +1,65 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { rank, ceremony } from '../public/together/standings.js';
+import { createRooms } from './rooms.mjs';
+
+test('tied scores share places and unfinished students never receive a trophy', () => {
+  const rows = [
+    { num: 4, score: 30, answered: 4, peak: 41 },
+    { num: 3, score: 30, answered: 3, peak: 0 },
+    { num: 7, score: 100, peak: 90 },
+    { num: 2, score: 20, answered: 2, peak: 52 },
+  ];
+  assert.deepEqual(
+    rank(rows, false, true).map((p) => [p.num, p.place]),
+    [
+      [3, 1],
+      [4, 1],
+      [2, 3],
+    ],
+  );
+  assert.equal(rank(rows, true, true)[0].num, 2);
+  assert.match(ceremony({ players: rows }, 'test'), /공동 1위/);
+});
+test('30 climbers: current height can fall, peak cannot, one record per final submission', async (t) => {
+  let time = Date.now();
+  const app = createRooms({
+    path: ':memory:',
+    keys: [],
+    banks: new Map([['a', Array(50).fill(4)]]),
+    now: () => time,
+  });
+  t.after(() => app.close());
+  const teacher = { id: 'owner', role: 'teacher', group: 'one' };
+  const call = (action, body, user = teacher) => app.request(action, body, null, user);
+  const { code } = await call('create', { classId: 1, size: 10, minutes: 3, jump: true, bank: 'a' });
+  const group = await Promise.all(
+    Array.from({ length: 30 }, async (_, i) => {
+      const num = i + 1,
+        user = { id: 's' + num, num, role: 'student', group: 'one' };
+      const { token } = await call('join', { code, num }, user);
+      return (action, body) => call(action, { code, num, token, ...body }, user);
+    }),
+  );
+  await call('start', { code });
+  time += 5000;
+  for (let i = 0; i < 12; i++) {
+    await Promise.all(
+      group.map((send, n) =>
+        send('score', { height: i === 11 ? Math.min(n * 100, 10) : n * 100, peak: n * 100, score: 10 }),
+      ),
+    );
+    time += 10000;
+  }
+  assert.equal((await call('history', { classId: 1 })).rows.length, 0);
+  const board = await call('board', { code });
+  assert.equal(board.players[29].height, 10);
+  assert.equal(board.players[29].peak, 2900);
+  await assert.rejects(group[1]('score', { score: 30, height: 6100, peak: 6100 }));
+  await call('stop', { code });
+  await Promise.all(
+    group.map((send) => send('finish', { height: 0, peak: 0, correct: 1, answered: 2, misses: '1' })),
+  );
+  assert.equal((await call('history', { classId: 1 })).rows.length, 30);
+  assert.equal((await call('board', { code })).players[29].peak, 2900);
+});

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 480 216" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#172e48">
+<title>경기별 득점 (점) 1경기 22, 2경기 26, 3경기 17, 4경기 ?</title>
+<rect width="480" height="216" fill="white"/>
+<text x="240" y="29" font-size="26">경기별 득점 (점)</text><rect x="10" y="39" width="112" height="63" rx="5" fill="#cfe7ff"/><rect x="10" y="105" width="112" height="80" rx="5" fill="#eef5fb"/><text x="67.5" y="79" font-size="30">1경기</text><text x="67.5" y="157" font-size="36">22</text>
+<rect x="125" y="39" width="112" height="63" rx="5" fill="#cfe7ff"/><rect x="125" y="105" width="112" height="80" rx="5" fill="#eef5fb"/><text x="182.5" y="79" font-size="30">2경기</text><text x="182.5" y="157" font-size="36">26</text>
+<rect x="240" y="39" width="112" height="63" rx="5" fill="#cfe7ff"/><rect x="240" y="105" width="112" height="80" rx="5" fill="#eef5fb"/><text x="297.5" y="79" font-size="30">3경기</text><text x="297.5" y="157" font-size="36">17</text>
+<rect x="355" y="39" width="112" height="63" rx="5" fill="#cfe7ff"/><rect x="355" y="105" width="112" height="80" rx="5" fill="#eef5fb"/><text x="412.5" y="79" font-size="30">4경기</text><text x="412.5" y="157" font-size="36">?</text>
+</svg>

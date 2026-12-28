@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 480 216" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#172e48">
+<title>똑같이 나눈 회전판의 각 칸은 시계 방향으로 ●, ●, ●, ●, ●, ●</title>
+<rect width="480" height="216" fill="white"/>
+<path d="M240 108 L240,5 A103 103 0 0 1 329,56 Z" fill="#bde9f1" stroke="#29455f" stroke-width="2"/><text x="272" y="63" font-size="30">●</text>
+<path d="M240 108 L329,56 A103 103 0 0 1 329,159 Z" fill="#bde9f1" stroke="#29455f" stroke-width="2"/><text x="303" y="118" font-size="30">●</text>
+<path d="M240 108 L329,159 A103 103 0 0 1 240,211 Z" fill="#bde9f1" stroke="#29455f" stroke-width="2"/><text x="272" y="173" font-size="30">●</text>
+<path d="M240 108 L240,211 A103 103 0 0 1 151,160 Z" fill="#bde9f1" stroke="#29455f" stroke-width="2"/><text x="209" y="173" font-size="30">●</text>
+<path d="M240 108 L151,160 A103 103 0 0 1 151,57 Z" fill="#bde9f1" stroke="#29455f" stroke-width="2"/><text x="177" y="118" font-size="30">●</text>
+<path d="M240 108 L151,57 A103 103 0 0 1 240,5 Z" fill="#bde9f1" stroke="#29455f" stroke-width="2"/><text x="208" y="63" font-size="30">●</text><circle cx="240" cy="108" r="7"/>
+</svg>

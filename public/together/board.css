@@ -1,0 +1,239 @@
+main:has(#board:not([hidden])) {
+  max-width: 1380px;
+}
+#board:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(270px, 29%) minmax(0, 1fr);
+  gap: 26px;
+}
+#station {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  text-align: center;
+  background: #eff7ff;
+  padding: 18px;
+  border-radius: 20px;
+}
+#station .row {
+  flex-direction: column;
+}
+#station img {
+  width: min(100%, 220px);
+  border-radius: 14px;
+}
+#station h1 {
+  font-size: clamp(23px, 2.3vw, 35px);
+}
+#station button.light {
+  background: white;
+  border: 1px solid #c0d8ed;
+}
+#station .pair {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+#standings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 6px 18px;
+}
+.runner {
+  background: #f3f7fc;
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: 52px 46px 1fr auto;
+  gap: 0 6px;
+  padding: 9px 10px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.runner b {
+  grid-row: span 2;
+  font-size: 20px;
+  text-align: center;
+}
+.runner strong {
+  font-size: 20px;
+}
+.runner span {
+  font-weight: 800;
+}
+.runner small {
+  grid-column: 2/-1;
+  text-align: right;
+}
+.runner:first-child {
+  background: #fff1b9;
+  color: #653606;
+}
+.track {
+  background: #cddff2;
+  border-radius: 12px;
+  overflow: hidden;
+  height: 10px;
+}
+.track i {
+  display: block;
+  background: linear-gradient(90deg, #207ed4, #00b5b2);
+  height: 100%;
+  transition: width 0.6s;
+}
+#award {
+  background: #ffda62;
+  color: #463407;
+}
+#prizes {
+  border: none;
+  padding: 0;
+  color: white;
+  background: radial-gradient(ellipse at 50% 32%, #234f91, #131e47 76%);
+  width: min(1080px, 96vw);
+  max-height: 96dvh;
+  border-radius: 28px;
+  text-align: center;
+}
+#prizes::backdrop {
+  background: #0b163bde;
+}
+.spotlight {
+  position: relative;
+  padding: 4vh 16px;
+}
+.spotlight small,
+.spotlight p {
+  color: #ffe8a3;
+  font-size: clamp(16px, 2.3vw, 23px);
+}
+.spotlight button {
+  width: auto;
+  padding: 10px 16px;
+}
+.cup {
+  width: min(25vh, 32vw);
+  filter: drop-shadow(0 0 25px #ffca426e);
+  animation: cupIn 1s 1.55s both;
+}
+.podium {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  align-items: flex-end;
+  margin: 0 auto;
+  max-width: 850px;
+}
+.step {
+  width: 32%;
+  font-size: clamp(16px, 2.3vw, 30px);
+  font-weight: 750;
+  animation: rise 0.7s both;
+  overflow-wrap: anywhere;
+}
+.step b,
+.step strong {
+  display: block;
+  background: var(--medal);
+  color: #172853;
+}
+.step b {
+  border-radius: 18px 18px 0 0;
+  padding: 12px 0 0;
+  margin-top: 12px;
+}
+.step strong {
+  padding-bottom: 3vh;
+}
+.tier1 {
+  --medal: #ffdf70;
+  animation-delay: 1.6s;
+}
+.tier1 strong {
+  padding-bottom: 10vh;
+}
+.tier2 {
+  --medal: #d0e7ff;
+  animation-delay: 0.85s;
+}
+.tier2 strong {
+  padding-bottom: 6vh;
+}
+.tier3 {
+  --medal: #ffb486;
+  animation-delay: 0.15s;
+}
+.celebrate {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.celebrate i {
+  position: absolute;
+  top: -22px;
+  width: 8px;
+  height: 17px;
+  animation: fall linear both;
+}
+@keyframes cupIn {
+  from {
+    transform: scale(0.25) rotate(-22deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.13) rotate(7deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes fall {
+  to {
+    transform: translate(40px, 110vh) rotate(760deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #prizes * {
+    animation: none !important;
+  }
+  .celebrate {
+    display: none;
+  }
+}
+@media (max-width: 790px) {
+  #board:not([hidden]) {
+    display: block;
+  }
+  #station {
+    position: static;
+  }
+  #station .row {
+    flex-direction: row;
+  }
+  #station img {
+    width: 125px;
+  }
+}
+#game.climbing {
+  padding: 6px;
+}
+main:has(.climbing) {
+  max-width: none;
+  padding: 0;
+}
+#climb {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - 130px);
+  border: none;
+}

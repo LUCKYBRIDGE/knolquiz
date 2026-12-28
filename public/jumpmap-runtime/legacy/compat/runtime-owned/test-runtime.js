@@ -1049,6 +1049,7 @@
       }
     };
     const getLauncherSetup = () => {
+      if(window.knolQuizClimb)return window.knolQuizClimb.setup;
       if (launcherSetupCache.loaded) return launcherSetupCache.value;
       launcherSetupCache.loaded = true;
       let parsed = null;
@@ -1235,6 +1236,7 @@
       };
     };
     const saveCurrentJumpmapSessionRecord = (reason = 'unknown') => {
+      if(window.knolQuizClimb)return;
       const snapshot = collectJumpmapSessionRecord(reason);
       if (!snapshot) return;
       if (recordRuntimeState.savedSessionSeqs.has(snapshot.sessionSeq)) return;
@@ -1626,7 +1628,7 @@
     };
     const getBridgePlayerId = (index) => `player-${index + 1}`;
     const getBridgeZoneId = (index) => `zone-${index + 1}`;
-    const buildQuizAssetUrl = (assetPath) => resolveEditorRuntimeAssetUrl(`../quiz/nets/${assetPath}`);
+    const buildQuizAssetUrl = (assetPath) => window.knolQuizClimb?window.knolQuizClimb.image(assetPath):resolveEditorRuntimeAssetUrl(`../quiz/nets/${assetPath}`);
     const buildQuizDataUrl = (path) => resolveEditorRuntimeAssetUrl(`../quiz/data/${path}`);
 
     const getPlayerDisplayName = (index) => {
@@ -1830,6 +1832,7 @@
     };
 
     const createPlayerQuizSession = async (index) => {
+      if(window.knolQuizClimb)return {index,engine:window.knolQuizClimb.engine,currentQuestion:null};
       console.log('[JumpmapTestRuntime] quiz session:create start', { index });
       const resources = await ensureQuizResources();
       const settings = applyLauncherQuizPreset({
@@ -3137,7 +3140,7 @@
 
       const hasQuestionAsset = typeof question.question === 'string' && question.question.trim().length > 0;
       const showQuestionImage = question.type !== 'validity'
-        && !textChoiceQuestion
+        && (!textChoiceQuestion || !!window.knolQuizClimb)
         && !shortAnswerQuestion
         && !structuredPvamQuestion
         && hasQuestionAsset;
@@ -3265,6 +3268,12 @@
     };
 
     const requestQuizQuestion = async (playerView) => {
+      if(window.knolQuizClimb?.exhausted()){
+        closeQuizPanel(playerView,{reason:'return_to_map'});
+        playerView.quizUi.quizButton.textContent='풀이 완료';
+        playerView.quizUi.quizButton.disabled=true;
+        return;
+      }
       const quizState = getQuizState(playerView);
       const ui = playerView.quizUi;
       if (!ui) return;
@@ -3602,6 +3611,21 @@
         const playerState = createPlayerState();
         resetPlayerStateAt(playerState);
         resetPlayerGauge(i);
+        const live=window.knolQuizClimb;
+        if(live){
+          const restored=live.restored;
+          if(restored && Number.isFinite(restored.x) && Number.isFinite(restored.y)){
+            playerState.x=restored.x;playerState.y=restored.y;
+            playerState.maxHeight=playerState.startHeightPx+restored.peak*2;
+            integration.setPlayerGauge?.(getBridgePlayerId(i),restored.gauge);
+          }
+          live.sample=()=>{
+            const base=playerState.startHeightPx;
+            const cm=v=>Math.max(0,Math.min(6000,Math.round((v-base)*100/HEIGHT_PX_PER_METER)));
+            const height=cm(getPlayerHeightValue(playerState,getPlayerMetrics()));
+            return {height,peak:Math.max(height,cm(playerState.maxHeight)),x:playerState.x,y:playerState.y,gauge:getPlayerGauge(i)};
+          };
+        }
         quizUi.quizButton.addEventListener('click', () => {
           requestQuizQuestion(views[i]);
         });

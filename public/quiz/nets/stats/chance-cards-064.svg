@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 480 216" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#172e48">
+<title>수 카드 0, 1, 2, 3, 4, 5</title>
+<rect width="480" height="216" fill="white"/>
+<rect x="12" y="42" width="71" height="132" rx="5" fill="#d6edfc"/><text x="47.5" y="124" font-size="46">0</text>
+<rect x="89" y="42" width="71" height="132" rx="5" fill="#d6edfc"/><text x="124.5" y="124" font-size="46">1</text>
+<rect x="166" y="42" width="71" height="132" rx="5" fill="#d6edfc"/><text x="201.5" y="124" font-size="46">2</text>
+<rect x="243" y="42" width="71" height="132" rx="5" fill="#d6edfc"/><text x="278.5" y="124" font-size="46">3</text>
+<rect x="320" y="42" width="71" height="132" rx="5" fill="#d6edfc"/><text x="355.5" y="124" font-size="46">4</text>
+<rect x="397" y="42" width="71" height="132" rx="5" fill="#d6edfc"/><text x="432.5" y="124" font-size="46">5</text>
+</svg>

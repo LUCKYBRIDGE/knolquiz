@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 480 216" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#172e48">
+<title>수 카드 2, 4, 6, 8</title>
+<rect width="480" height="216" fill="white"/>
+<rect x="12" y="42" width="109.5" height="132" rx="5" fill="#d6edfc"/><text x="66.75" y="124" font-size="46">2</text>
+<rect x="127.5" y="42" width="109.5" height="132" rx="5" fill="#d6edfc"/><text x="182.25" y="124" font-size="46">4</text>
+<rect x="243" y="42" width="109.5" height="132" rx="5" fill="#d6edfc"/><text x="297.75" y="124" font-size="46">6</text>
+<rect x="358.5" y="42" width="109.5" height="132" rx="5" fill="#d6edfc"/><text x="413.25" y="124" font-size="46">8</text>
+</svg>

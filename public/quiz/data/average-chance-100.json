@@ -1,0 +1,2184 @@
+{
+  "version": 1,
+  "meta": {
+    "id": "average-chance-100",
+    "title": "평균과 가능성",
+    "grade": 5,
+    "semester": 2
+  },
+  "count": 100,
+  "questions": [
+    {
+      "id": "mean-level-001",
+      "type": "mean-level",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-level"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "쌓기나무를 옮겨 네 탑의 높이를 같게 하면 한 탑에 몇 개씩 있나요?",
+      "question": "stats/mean-level-001.svg",
+      "choices": [
+        "4개",
+        "6개",
+        "2개",
+        "8개"
+      ],
+      "answer": "4개",
+      "questionAlt": "쌓기나무 수는 왼쪽부터 2개, 6개, 4개, 4개"
+    },
+    {
+      "id": "mean-level-002",
+      "type": "mean-level",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-level"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "첫째 탑에서 둘째 탑으로 2개를 옮기면 한 탑당 평균은 어떻게 되나요?",
+      "question": "stats/mean-level-002.svg",
+      "choices": [
+        "2개 줄어든다",
+        "그대로다",
+        "1개 늘어난다",
+        "2개 늘어난다"
+      ],
+      "answer": "그대로다",
+      "questionAlt": "쌓기나무 수는 왼쪽부터 7개, 2개, 5개, 6개"
+    },
+    {
+      "id": "mean-level-003",
+      "type": "mean-level",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-level"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "네 탑을 같은 높이로 만들려면 쌓기나무를 최소 몇 개 옮겨야 하나요?",
+      "question": "stats/mean-level-003.svg",
+      "choices": [
+        "1개",
+        "2개",
+        "3개",
+        "6개"
+      ],
+      "answer": "3개",
+      "questionAlt": "쌓기나무 수는 왼쪽부터 1개, 3개, 6개, 2개"
+    },
+    {
+      "id": "mean-level-004",
+      "type": "mean-level",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-level"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "네 탑을 같은 높이로 만들 때 쌓기나무를 받아야 하는 탑은 왼쪽부터 몇 번째인가요?",
+      "question": "stats/mean-level-004.svg",
+      "choices": [
+        "둘째만",
+        "첫째와 넷째",
+        "둘째와 셋째",
+        "셋째만"
+      ],
+      "answer": "둘째와 셋째",
+      "questionAlt": "쌓기나무 수는 왼쪽부터 8개, 5개, 3개, 8개"
+    },
+    {
+      "id": "mean-level-005",
+      "type": "mean-level",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-level"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "네 탑을 같은 높이로 만들 때 가장 낮은 탑은 몇 개를 더 받아야 하나요?",
+      "question": "stats/mean-level-005.svg",
+      "choices": [
+        "3개",
+        "4개",
+        "6개",
+        "1개"
+      ],
+      "answer": "3개",
+      "questionAlt": "쌓기나무 수는 왼쪽부터 3개, 7개, 1개, 5개"
+    },
+    {
+      "id": "mean-level-006",
+      "type": "mean-level",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-level"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "탑 하나를 더 만들어도 평균이 그대로이려면 새 탑에 몇 개를 쌓아야 하나요?",
+      "question": "stats/mean-level-006.svg",
+      "choices": [
+        "4개",
+        "5개",
+        "6개",
+        "2개"
+      ],
+      "answer": "5개",
+      "questionAlt": "쌓기나무 수는 왼쪽부터 6개, 2개, 8개, 4개"
+    },
+    {
+      "id": "mean-level-007",
+      "type": "mean-level",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-level"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "네 탑을 같은 높이로 만들려면 쌓기나무를 최소 몇 개 옮겨야 하나요?",
+      "question": "stats/mean-level-007.svg",
+      "choices": [
+        "1개",
+        "2개",
+        "3개",
+        "6개"
+      ],
+      "answer": "3개",
+      "questionAlt": "쌓기나무 수는 왼쪽부터 9개, 5개, 4개, 6개"
+    },
+    {
+      "id": "mean-level-008",
+      "type": "mean-level",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-level"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "네 탑을 같은 높이로 만들 때 가장 낮은 탑은 몇 개를 더 받아야 하나요?",
+      "question": "stats/mean-level-008.svg",
+      "choices": [
+        "1개",
+        "2개",
+        "3개",
+        "4개"
+      ],
+      "answer": "2개",
+      "questionAlt": "쌓기나무 수는 왼쪽부터 4개, 1개, 2개, 5개"
+    },
+    {
+      "id": "mean-level-009",
+      "type": "mean-level",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-level"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "각 탑에 쌓기나무를 2개씩 더 놓으면 한 탑당 평균은?",
+      "question": "stats/mean-level-009.svg",
+      "choices": [
+        "9개",
+        "7개",
+        "11개",
+        "6개"
+      ],
+      "answer": "9개",
+      "questionAlt": "쌓기나무 수는 왼쪽부터 8개, 6개, 9개, 5개"
+    },
+    {
+      "id": "mean-level-010",
+      "type": "mean-level",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-level"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "각 탑에 쌓기나무를 3개씩 더 놓으면 한 탑당 평균은?",
+      "question": "stats/mean-level-010.svg",
+      "choices": [
+        "5개",
+        "9개",
+        "4개",
+        "8개"
+      ],
+      "answer": "8개",
+      "questionAlt": "쌓기나무 수는 왼쪽부터 2개, 8개, 7개, 3개"
+    },
+    {
+      "id": "mean-read-011",
+      "type": "mean-read",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-read"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "나흘 동안 하루 평균 읽은 쪽수는?",
+      "question": "stats/mean-read-011.svg",
+      "choices": [
+        "21쪽",
+        "60쪽",
+        "15쪽",
+        "16쪽"
+      ],
+      "answer": "15쪽",
+      "questionAlt": "읽은 쪽수 (쪽) 월 12, 화 18, 수 9, 목 21"
+    },
+    {
+      "id": "mean-read-012",
+      "type": "mean-read",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-read"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "줄넘기 횟수가 나흘 평균보다 많은 날은 며칠인가요?",
+      "question": "stats/mean-read-012.svg",
+      "choices": [
+        "4일",
+        "2일",
+        "1일",
+        "3일"
+      ],
+      "answer": "2일",
+      "questionAlt": "줄넘기 횟수 (회) 월요일 21, 화요일 28, 수요일 26, 목요일 25"
+    },
+    {
+      "id": "mean-read-013",
+      "type": "mean-read",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-read"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "나흘 동안 딴 딸기는 모두 20개입니다. 하루 평균을 구하려면 20을 얼마로 나누어야 하나요?",
+      "question": "stats/mean-read-013.svg",
+      "choices": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": "4",
+      "questionAlt": "딴 딸기 수 (개) 월 9, 화 0, 수 6, 목 5"
+    },
+    {
+      "id": "mean-read-014",
+      "type": "mean-read",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-read"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "나흘 동안 하루 평균 달린 거리는?",
+      "question": "stats/mean-read-014.svg",
+      "choices": [
+        "201m",
+        "250m",
+        "800m",
+        "200m"
+      ],
+      "answer": "200m",
+      "questionAlt": "달린 거리 (m) 월요일 150, 화요일 200, 수요일 250, 목요일 200"
+    },
+    {
+      "id": "mean-read-015",
+      "type": "mean-read",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-read"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "나흘 동안 하루 평균 독서 시간은?",
+      "question": "stats/mean-read-015.svg",
+      "choices": [
+        "30분",
+        "90분",
+        "22.5분",
+        "22분"
+      ],
+      "answer": "22.5분",
+      "questionAlt": "독서 시간 (분) 월 25, 화 15, 수 30, 목 20"
+    },
+    {
+      "id": "mean-read-016",
+      "type": "mean-read",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-read"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "받아쓰기 점수가 나흘 평균에 가장 가까운 날은?",
+      "question": "stats/mean-read-016.svg",
+      "choices": [
+        "목요일",
+        "월요일",
+        "화요일",
+        "수요일"
+      ],
+      "answer": "수요일",
+      "questionAlt": "받아쓰기 점수 (점) 월요일 80, 화요일 100, 수요일 90, 목요일 98"
+    },
+    {
+      "id": "mean-read-017",
+      "type": "mean-read",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-read"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "민지는 병뚜껑을 모으지 않은 날을 빼고 24 ÷ 3을 했습니다. 나흘 평균을 구하려면?",
+      "question": "stats/mean-read-017.svg",
+      "choices": [
+        "24 ÷ 4",
+        "24 ÷ 3",
+        "24 ÷ 2",
+        "24 × 4"
+      ],
+      "answer": "24 ÷ 4",
+      "questionAlt": "모은 병뚜껑 수 (개) 월 7, 화 9, 수 0, 목 8"
+    },
+    {
+      "id": "mean-read-018",
+      "type": "mean-read",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-read"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "나흘 동안 하루 평균 농구 골 수는?",
+      "question": "stats/mean-read-018.svg",
+      "choices": [
+        "3골",
+        "5골",
+        "14골",
+        "3.5골"
+      ],
+      "answer": "3.5골",
+      "questionAlt": "농구 골 수 (골) 월요일 3, 화요일 5, 수요일 2, 목요일 4"
+    },
+    {
+      "id": "mean-read-019",
+      "type": "mean-read",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-read"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "나흘 동안 하루 평균 걸은 거리는?",
+      "question": "stats/mean-read-019.svg",
+      "choices": [
+        "4km",
+        "10km",
+        "2.5km",
+        "2km"
+      ],
+      "answer": "2.5km",
+      "questionAlt": "걸은 거리 (km) 월 1, 화 2, 수 4, 목 3"
+    },
+    {
+      "id": "mean-read-020",
+      "type": "mean-read",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-read"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "금요일에 40명이 방문하면 월요일부터 금요일까지의 하루 평균 방문자 수는 나흘 평균과 비교해 어떻게 될까요?",
+      "question": "stats/mean-read-020.svg",
+      "choices": [
+        "알 수 없다",
+        "늘어난다",
+        "줄어든다",
+        "같다"
+      ],
+      "answer": "같다",
+      "questionAlt": "도서관 방문자 수 (명) 월요일 38, 화요일 42, 수요일 35, 목요일 45"
+    },
+    {
+      "id": "mean-missing-021",
+      "type": "mean-missing",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-missing"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "네 모둠이 모은 캔은 평균 5개입니다. ?에 알맞은 수는?",
+      "question": "stats/mean-missing-021.svg",
+      "choices": [
+        "6",
+        "5",
+        "4",
+        "8"
+      ],
+      "answer": "6",
+      "questionAlt": "모은 캔 수 (개) 가 2, 나 ?, 다 3, 라 9"
+    },
+    {
+      "id": "mean-missing-022",
+      "type": "mean-missing",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-missing"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "네 모둠이 모은 캔은 평균 7개입니다. ?에 알맞은 수는?",
+      "question": "stats/mean-missing-022.svg",
+      "choices": [
+        "7",
+        "3",
+        "10",
+        "11"
+      ],
+      "answer": "11",
+      "questionAlt": "모은 캔 수 (개) 가 8, 나 5, 다 ?, 라 4"
+    },
+    {
+      "id": "mean-missing-023",
+      "type": "mean-missing",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-missing"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "네 모둠이 모은 캔은 평균 9개입니다. 가 모둠은 평균보다 몇 개 적게 모았나요?",
+      "question": "stats/mean-missing-023.svg",
+      "choices": [
+        "3개",
+        "4개",
+        "1개",
+        "2개"
+      ],
+      "answer": "2개",
+      "questionAlt": "모은 캔 수 (개) 가 ?, 나 13, 다 6, 라 10"
+    },
+    {
+      "id": "mean-missing-024",
+      "type": "mean-missing",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-missing"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "네 모둠이 모은 캔은 평균 11개입니다. 라 모둠이 3개를 더 모으면 네 모둠이 모은 캔은 모두 몇 개인가요?",
+      "question": "stats/mean-missing-024.svg",
+      "choices": [
+        "36개",
+        "44개",
+        "47개",
+        "56개"
+      ],
+      "answer": "47개",
+      "questionAlt": "모은 캔 수 (개) 가 15, 나 8, 다 12, 라 ?"
+    },
+    {
+      "id": "mean-missing-025",
+      "type": "mean-missing",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-missing"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "네 모둠이 모은 캔은 평균 13개입니다. 다 모둠이 모은 캔의 수를 구하는 식은?",
+      "question": "stats/mean-missing-025.svg",
+      "choices": [
+        "13 × 4 − 41",
+        "41 ÷ 3",
+        "41 − 13",
+        "13 + 41"
+      ],
+      "answer": "13 × 4 − 41",
+      "questionAlt": "모은 캔 수 (개) 가 10, 나 14, 다 ?, 라 17"
+    },
+    {
+      "id": "mean-missing-026",
+      "type": "mean-missing",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-missing"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "네 경기 평균이 15점이 되려면 마지막 점수를 어떤 식으로 구할까요?",
+      "question": "stats/mean-missing-026.svg",
+      "choices": [
+        "15 × 4 − 43",
+        "43 ÷ 3",
+        "43 − 15",
+        "15 × 3 − 43"
+      ],
+      "answer": "15 × 4 − 43",
+      "questionAlt": "경기별 득점 (점) 1경기 14, 2경기 18, 3경기 11, 4경기 ?"
+    },
+    {
+      "id": "mean-missing-027",
+      "type": "mean-missing",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-missing"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "네 경기 평균이 17점 이상이 되려면 마지막 경기에 최소 몇 점을 얻어야 하나요?",
+      "question": "stats/mean-missing-027.svg",
+      "choices": [
+        "19점",
+        "21점",
+        "20점",
+        "17점"
+      ],
+      "answer": "20점",
+      "questionAlt": "경기별 득점 (점) 1경기 16, 2경기 20, 3경기 12, 4경기 ?"
+    },
+    {
+      "id": "mean-missing-028",
+      "type": "mean-missing",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-missing"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "마지막 경기에서 18점을 얻었습니다. 네 경기 평균은 처음 세 경기 평균과 비교해 어떻게 달라졌나요?",
+      "question": "stats/mean-missing-028.svg",
+      "choices": [
+        "높아졌다",
+        "낮아졌다",
+        "같다"
+      ],
+      "answer": "낮아졌다",
+      "questionAlt": "경기별 득점 (점) 1경기 18, 2경기 22, 3경기 18, 4경기 ?"
+    },
+    {
+      "id": "mean-missing-029",
+      "type": "mean-missing",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-missing"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "네 경기 평균이 21점 이상이 되려면 마지막 경기에 최소 몇 점을 얻어야 하나요?",
+      "question": "stats/mean-missing-029.svg",
+      "choices": [
+        "22점",
+        "21점",
+        "23점",
+        "24점"
+      ],
+      "answer": "22점",
+      "questionAlt": "경기별 득점 (점) 1경기 20, 2경기 24, 3경기 18, 4경기 ?"
+    },
+    {
+      "id": "mean-missing-030",
+      "type": "mean-missing",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-missing"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "네 경기 평균이 23점 이상이 되려면 마지막 경기에 최소 몇 점을 얻어야 하나요?",
+      "question": "stats/mean-missing-030.svg",
+      "choices": [
+        "23점",
+        "26점",
+        "28점",
+        "27점"
+      ],
+      "answer": "27점",
+      "questionAlt": "경기별 득점 (점) 1경기 22, 2경기 26, 3경기 17, 4경기 ?"
+    },
+    {
+      "id": "mean-term-031",
+      "type": "mean-term",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-term",
+        "recall"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_short_answer",
+      "prompt": "자료의 값을 모두 더한 뒤 자료의 수로 나눈 값입니다. 알맞은 낱말을 쓰세요.",
+      "question": "",
+      "choices": [
+        "차이",
+        "자료의 수",
+        "합계",
+        "평균"
+      ],
+      "answer": "평균",
+      "acceptedAnswers": [
+        "평균"
+      ],
+      "acceptedMatchContains": false
+    },
+    {
+      "id": "mean-meaning-032",
+      "type": "mean-meaning",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-meaning"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "과일 바구니의 사과 수를 조사했어요. 평균은 무엇을 뜻하나요?",
+      "question": "",
+      "choices": [
+        "사과가 가장 적은 바구니의 사과 수",
+        "사과가 가장 많은 바구니의 사과 수",
+        "모든 바구니의 합계",
+        "고르게 나눴을 때 한 바구니에 든 사과 수"
+      ],
+      "answer": "고르게 나눴을 때 한 바구니에 든 사과 수"
+    },
+    {
+      "id": "mean-total-033",
+      "type": "mean-total",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-total"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "세 경기 평균이 8점이면 세 경기 모두 8점이다. (O/X)",
+      "question": "",
+      "choices": [
+        "O",
+        "X"
+      ],
+      "answer": "X"
+    },
+    {
+      "id": "mean-total-034",
+      "type": "mean-total",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-total"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "네 모둠이 종이학을 평균 25마리씩 접었습니다. 모두 몇 마리인가요?",
+      "question": "",
+      "choices": [
+        "25마리",
+        "29마리",
+        "75마리",
+        "100마리"
+      ],
+      "answer": "100마리"
+    },
+    {
+      "id": "mean-fraction-035",
+      "type": "mean-fraction",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-fraction"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "하루 평균 물을 3/4 L씩 썼어요. 나흘 동안 모두 몇 L를 쓴 셈인가요?",
+      "question": "stats/mean-fraction-035.svg",
+      "choices": [
+        "4 L",
+        "12 L",
+        "3 L",
+        "1 L"
+      ],
+      "answer": "3 L",
+      "questionAlt": "한 줄은 1 L. 1일 4칸 중 3칸, 2일 4칸 중 3칸, 3일 4칸 중 3칸, 4일 4칸 중 3칸"
+    },
+    {
+      "id": "mean-fraction-036",
+      "type": "mean-fraction",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-fraction"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "진한 칸은 주스의 양입니다. 두 병에 똑같이 나누면 한 병에 몇 L씩 들어갈까요?",
+      "question": "stats/mean-fraction-036.svg",
+      "choices": [
+        "1 L",
+        "1/4 L",
+        "1/2 L",
+        "3/4 L"
+      ],
+      "answer": "1/2 L",
+      "questionAlt": "한 줄은 1 L. 가 4칸 중 1칸, 나 4칸 중 3칸"
+    },
+    {
+      "id": "mean-fraction-037",
+      "type": "mean-fraction",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-fraction"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "두 사람이 리본을 평균 3/4 m씩 썼어요. 한 사람이 1/2 m를 썼다면 다른 사람은 몇 m를 썼나요?",
+      "question": "",
+      "choices": [
+        "1/4 m",
+        "1/2 m",
+        "1 m",
+        "3/2 m"
+      ],
+      "answer": "1 m"
+    },
+    {
+      "id": "mean-fraction-038",
+      "type": "mean-fraction",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-fraction"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "세 모둠이 쓴 색종이의 양입니다. 한 모둠이 평균 몇 장을 썼나요?",
+      "question": "stats/mean-fraction-038.svg",
+      "choices": [
+        "1/3장",
+        "1/2장",
+        "1장",
+        "1/6장"
+      ],
+      "answer": "1/3장",
+      "questionAlt": "한 줄은 색종이 1장. 가 6칸 중 1칸, 나 6칸 중 2칸, 다 6칸 중 3칸"
+    },
+    {
+      "id": "mean-total-039",
+      "type": "mean-total",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-total"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "세 반 학생이 모두 69명입니다. 반별 학생 수의 평균을 구하는 식은?",
+      "question": "",
+      "choices": [
+        "69 − 3",
+        "69 + 3",
+        "69 × 3",
+        "69 ÷ 3"
+      ],
+      "answer": "69 ÷ 3"
+    },
+    {
+      "id": "mean-total-040",
+      "type": "mean-total",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-total"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "사탕 75개를 여러 봉지에 담으니 한 봉지에 평균 7.5개입니다. 봉지는 몇 개인가요?",
+      "question": "",
+      "choices": [
+        "15봉지",
+        "7봉지",
+        "8봉지",
+        "10봉지"
+      ],
+      "answer": "10봉지"
+    },
+    {
+      "id": "mean-compare-041",
+      "type": "mean-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "한 사람당 평균 득점이 더 높은 모둠은?",
+      "question": "stats/mean-compare-041.svg",
+      "choices": [
+        "가 모둠",
+        "나 모둠",
+        "같다",
+        "알 수 없다"
+      ],
+      "answer": "같다",
+      "questionAlt": "가 모둠 6, 10점, 나 모둠 5, 9, 10점"
+    },
+    {
+      "id": "mean-compare-042",
+      "type": "mean-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "나 모둠의 평균을 구할 때 합계를 얼마로 나누어야 하나요?",
+      "question": "stats/mean-compare-042.svg",
+      "choices": [
+        "3",
+        "5",
+        "6",
+        "2"
+      ],
+      "answer": "3",
+      "questionAlt": "가 모둠 8, 12점, 나 모둠 9, 13, 14점"
+    },
+    {
+      "id": "mean-compare-043",
+      "type": "mean-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "한 사람당 평균 득점이 더 높은 모둠은?",
+      "question": "stats/mean-compare-043.svg",
+      "choices": [
+        "같다",
+        "알 수 없다",
+        "가 모둠",
+        "나 모둠"
+      ],
+      "answer": "가 모둠",
+      "questionAlt": "가 모둠 10, 14점, 나 모둠 8, 12, 13점"
+    },
+    {
+      "id": "mean-compare-044",
+      "type": "mean-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "가 모둠의 두 학생이 각각 1점씩 더 얻으면 평균이 높은 모둠은?",
+      "question": "stats/mean-compare-044.svg",
+      "choices": [
+        "알 수 없다",
+        "가 모둠",
+        "나 모둠",
+        "같다"
+      ],
+      "answer": "같다",
+      "questionAlt": "가 모둠 12, 16점, 나 모둠 12, 16, 17점"
+    },
+    {
+      "id": "mean-compare-045",
+      "type": "mean-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "두 모둠의 평균 득점은 몇 점 차이인가요?",
+      "question": "stats/mean-compare-045.svg",
+      "choices": [
+        "0점",
+        "1점",
+        "2점",
+        "3점"
+      ],
+      "answer": "2점",
+      "questionAlt": "가 모둠 14, 18점, 나 모둠 11, 15, 16점"
+    },
+    {
+      "id": "mean-compare-046",
+      "type": "mean-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "두 모둠의 평균이 같으면 합계도 같다. (O/X)",
+      "question": "stats/mean-compare-046.svg",
+      "choices": [
+        "O",
+        "X"
+      ],
+      "answer": "X",
+      "questionAlt": "가 모둠 16, 20점, 나 모둠 15, 19, 20점"
+    },
+    {
+      "id": "mean-compare-047",
+      "type": "mean-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "두 모둠의 평균 득점은 몇 점 차이인가요?",
+      "question": "stats/mean-compare-047.svg",
+      "choices": [
+        "2점",
+        "3점",
+        "0점",
+        "1점"
+      ],
+      "answer": "1점",
+      "questionAlt": "가 모둠 18, 22점, 나 모둠 18, 22, 23점"
+    },
+    {
+      "id": "mean-compare-048",
+      "type": "mean-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "나 모둠의 합계가 더 크므로 한 사람당 평균도 더 높다. (O/X)",
+      "question": "stats/mean-compare-048.svg",
+      "choices": [
+        "O",
+        "X"
+      ],
+      "answer": "X",
+      "questionAlt": "가 모둠 20, 24점, 나 모둠 18, 22, 23점"
+    },
+    {
+      "id": "mean-compare-049",
+      "type": "mean-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "두 모둠 다섯 명 전체의 평균 득점은?",
+      "question": "stats/mean-compare-049.svg",
+      "choices": [
+        "24점",
+        "26점",
+        "25점",
+        "25.2점"
+      ],
+      "answer": "25.2점",
+      "questionAlt": "가 모둠 22, 26점, 나 모둠 23, 27, 28점"
+    },
+    {
+      "id": "mean-compare-050",
+      "type": "mean-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "average",
+        "mean-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "두 모둠 다섯 명 전체의 평균 득점은?",
+      "question": "stats/mean-compare-050.svg",
+      "choices": [
+        "24점",
+        "25점",
+        "24.8점",
+        "26점"
+      ],
+      "answer": "24.8점",
+      "questionAlt": "가 모둠 24, 28점, 나 모둠 21, 25, 26점"
+    },
+    {
+      "id": "chance-wheel-051",
+      "type": "chance-wheel",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-wheel"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "각 칸에 멈출 가능성이 같은 회전판을 한 번 돌릴 때 ★에 멈출 가능성은?",
+      "question": "stats/chance-wheel-051.svg",
+      "choices": [
+        "1",
+        "알 수 없다",
+        "0",
+        "1/2"
+      ],
+      "answer": "1/2",
+      "questionAlt": "똑같이 나눈 회전판의 각 칸은 시계 방향으로 ★, ●, ★, ●"
+    },
+    {
+      "id": "chance-wheel-052",
+      "type": "chance-wheel",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-wheel"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "각 칸에 멈출 가능성이 같은 회전판을 한 번 돌릴 때 ★에 멈출 가능성은?",
+      "question": "stats/chance-wheel-052.svg",
+      "choices": [
+        "알 수 없다",
+        "0",
+        "1/2",
+        "1"
+      ],
+      "answer": "1",
+      "questionAlt": "똑같이 나눈 회전판의 각 칸은 시계 방향으로 ★, ★, ★, ★"
+    },
+    {
+      "id": "chance-wheel-053",
+      "type": "chance-wheel",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-wheel"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "각 칸에 멈출 가능성이 같은 회전판을 한 번 돌릴 때 ★에 멈출 가능성은?",
+      "question": "stats/chance-wheel-053.svg",
+      "choices": [
+        "0",
+        "1/2",
+        "1",
+        "알 수 없다"
+      ],
+      "answer": "0",
+      "questionAlt": "똑같이 나눈 회전판의 각 칸은 시계 방향으로 ●, ●, ●, ●"
+    },
+    {
+      "id": "chance-wheel-054",
+      "type": "chance-wheel",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-wheel"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "크기가 같은 칸 중 ★ 한 칸을 ●로 바꾸면 더 잘 나오는 기호는?",
+      "question": "stats/chance-wheel-054.svg",
+      "choices": [
+        "둘이 같다",
+        "★",
+        "●"
+      ],
+      "answer": "●",
+      "questionAlt": "똑같이 나눈 회전판의 각 칸은 시계 방향으로 ★, ★, ●, ●, ●, ★"
+    },
+    {
+      "id": "chance-wheel-055",
+      "type": "chance-wheel",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-wheel"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "같은 크기의 칸으로 나눈 이 회전판에서 ●가 나올 가능성은 반반이다. (O/X)",
+      "question": "stats/chance-wheel-055.svg",
+      "choices": [
+        "O",
+        "X"
+      ],
+      "answer": "O",
+      "questionAlt": "똑같이 나눈 회전판의 각 칸은 시계 방향으로 ●, ★, ●, ★, ★, ●, ★, ●"
+    },
+    {
+      "id": "chance-wheel-056",
+      "type": "chance-wheel",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-wheel"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "★와 ●가 나올 가능성을 같게 하려면 같은 크기의 칸 중 몇 칸의 기호를 바꾸어야 하나요?",
+      "question": "stats/chance-wheel-056.svg",
+      "choices": [
+        "4칸",
+        "3칸",
+        "1칸",
+        "2칸"
+      ],
+      "answer": "3칸",
+      "questionAlt": "똑같이 나눈 회전판의 각 칸은 시계 방향으로 ★, ★, ★, ★, ★, ★"
+    },
+    {
+      "id": "chance-wheel-057",
+      "type": "chance-wheel",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-wheel"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "같은 크기의 칸으로 나눈 이 회전판에서 ●가 나올 가능성은 반반이다. (O/X)",
+      "question": "stats/chance-wheel-057.svg",
+      "choices": [
+        "O",
+        "X"
+      ],
+      "answer": "X",
+      "questionAlt": "똑같이 나눈 회전판의 각 칸은 시계 방향으로 ●, ●, ●, ●, ●, ●"
+    },
+    {
+      "id": "chance-wheel-058",
+      "type": "chance-wheel",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-wheel"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "★ 두 칸이 붙어 있습니다. ★와 ●를 번갈아 놓도록 위치만 바꾸면 ★가 나올 가능성은?",
+      "question": "stats/chance-wheel-058.svg",
+      "choices": [
+        "커진다",
+        "작아진다",
+        "그대로다"
+      ],
+      "answer": "그대로다",
+      "questionAlt": "똑같이 나눈 회전판의 각 칸은 시계 방향으로 ★, ★, ●, ●"
+    },
+    {
+      "id": "chance-wheel-059",
+      "type": "chance-wheel",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-wheel"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "이 회전판과 ★가 나올 가능성이 같은 회전판은? 각 회전판의 칸은 크기가 같습니다.",
+      "question": "stats/chance-wheel-059.svg",
+      "choices": [
+        "8칸 중 ★ 2칸",
+        "6칸 중 ★ 4칸",
+        "6칸 중 ★ 3칸",
+        "4칸 중 ★ 3칸"
+      ],
+      "answer": "6칸 중 ★ 3칸",
+      "questionAlt": "똑같이 나눈 회전판의 각 칸은 시계 방향으로 ★, ●, ●, ★, ★, ●, ●, ★"
+    },
+    {
+      "id": "chance-wheel-060",
+      "type": "chance-wheel",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-wheel"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "★와 ●가 나올 가능성을 같게 하려면 같은 크기의 칸 중 몇 칸의 기호를 바꾸어야 하나요?",
+      "question": "stats/chance-wheel-060.svg",
+      "choices": [
+        "3칸",
+        "4칸",
+        "1칸",
+        "2칸"
+      ],
+      "answer": "4칸",
+      "questionAlt": "똑같이 나눈 회전판의 각 칸은 시계 방향으로 ●, ●, ●, ●, ●, ●, ●, ●"
+    },
+    {
+      "id": "chance-cards-061",
+      "type": "chance-cards",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-cards"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "카드를 잘 섞은 뒤 보지 않고 한 장 뽑을 때 짝수가 나올 가능성은?",
+      "question": "stats/chance-cards-061.svg",
+      "choices": [
+        "0",
+        "1/2",
+        "1",
+        "알 수 없다"
+      ],
+      "answer": "1/2",
+      "questionAlt": "수 카드 1, 2, 3, 4"
+    },
+    {
+      "id": "chance-cards-062",
+      "type": "chance-cards",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-cards"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "카드를 잘 섞은 뒤 보지 않고 한 장 뽑을 때 홀수가 나올 가능성은?",
+      "question": "stats/chance-cards-062.svg",
+      "choices": [
+        "1/2",
+        "1",
+        "알 수 없다",
+        "0"
+      ],
+      "answer": "0",
+      "questionAlt": "수 카드 2, 4, 6, 8"
+    },
+    {
+      "id": "chance-cards-063",
+      "type": "chance-cards",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-cards"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "카드를 잘 섞은 뒤 보지 않고 한 장 뽑을 때 3 이상인 수가 나올 가능성은?",
+      "question": "stats/chance-cards-063.svg",
+      "choices": [
+        "1",
+        "알 수 없다",
+        "0",
+        "1/2"
+      ],
+      "answer": "1",
+      "questionAlt": "수 카드 3, 4, 5, 6, 7, 8"
+    },
+    {
+      "id": "chance-cards-064",
+      "type": "chance-cards",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-cards"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "무작위로 한 장 뽑을 때 가능성이 반반인 일은?",
+      "question": "stats/chance-cards-064.svg",
+      "choices": [
+        "0 이상",
+        "3 미만",
+        "3 이하",
+        "4 초과"
+      ],
+      "answer": "3 미만",
+      "questionAlt": "수 카드 0, 1, 2, 3, 4, 5"
+    },
+    {
+      "id": "chance-cards-065",
+      "type": "chance-cards",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-cards"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "카드를 잘 섞은 뒤 보지 않고 한 장 뽑을 때 홀수가 나올 가능성은?",
+      "question": "stats/chance-cards-065.svg",
+      "choices": [
+        "0",
+        "1/2",
+        "1",
+        "알 수 없다"
+      ],
+      "answer": "1",
+      "questionAlt": "수 카드 1, 3, 5, 7"
+    },
+    {
+      "id": "chance-cards-066",
+      "type": "chance-cards",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-cards"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "무작위로 한 장 뽑을 때 가장 잘 일어날 일은?",
+      "question": "stats/chance-cards-066.svg",
+      "choices": [
+        "5의 배수 뽑기",
+        "9 뽑기",
+        "4 뽑기",
+        "홀수 뽑기"
+      ],
+      "answer": "홀수 뽑기",
+      "questionAlt": "수 카드 2, 3, 6, 9, 10, 11"
+    },
+    {
+      "id": "chance-cards-067",
+      "type": "chance-cards",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-cards"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "카드를 잘 섞은 뒤 보지 않고 한 장 뽑을 때 5의 배수가 나올 가능성은?",
+      "question": "stats/chance-cards-067.svg",
+      "choices": [
+        "1",
+        "알 수 없다",
+        "0",
+        "1/2"
+      ],
+      "answer": "0",
+      "questionAlt": "수 카드 1, 2, 4, 8"
+    },
+    {
+      "id": "chance-cards-068",
+      "type": "chance-cards",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-cards"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "한 장을 뽑을 때 10의 배수가 나올 가능성과 홀수가 나올 가능성은 같다. (O/X)",
+      "question": "stats/chance-cards-068.svg",
+      "choices": [
+        "O",
+        "X"
+      ],
+      "answer": "O",
+      "questionAlt": "수 카드 5, 10, 15, 20"
+    },
+    {
+      "id": "chance-cards-069",
+      "type": "chance-cards",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-cards"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "한 장을 무작위로 뽑을 때 일어날 수 없는 일은?",
+      "question": "stats/chance-cards-069.svg",
+      "choices": [
+        "7 이상",
+        "2 미만",
+        "3 초과",
+        "6 이하"
+      ],
+      "answer": "7 이상",
+      "questionAlt": "수 카드 1, 2, 3, 4, 5, 6"
+    },
+    {
+      "id": "chance-cards-070",
+      "type": "chance-cards",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-cards"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "어느 카드를 뽑아도 반드시 맞는 설명은?",
+      "question": "stats/chance-cards-070.svg",
+      "choices": [
+        "홀수",
+        "3의 배수",
+        "10 미만",
+        "짝수"
+      ],
+      "answer": "짝수",
+      "questionAlt": "수 카드 2, 4, 6, 8, 10, 12"
+    },
+    {
+      "id": "chance-compare-071",
+      "type": "chance-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "같은 크기의 공을 잘 섞어 보지 않고 하나 꺼낼 때 ★ 공이 나올 가능성이 더 큰 상자는?",
+      "question": "stats/chance-compare-071.svg",
+      "choices": [
+        "같다",
+        "알 수 없다",
+        "가 상자",
+        "나 상자"
+      ],
+      "answer": "나 상자",
+      "questionAlt": "가 상자에 별 1개와 세모 5개, 나 상자에 별 5개와 세모 1개"
+    },
+    {
+      "id": "chance-compare-072",
+      "type": "chance-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "가 상자에서 ★ 공 하나를 ▲ 공으로 바꾸면 ★가 나올 가능성은?",
+      "question": "stats/chance-compare-072.svg",
+      "choices": [
+        "불가능하다",
+        "반반이다",
+        "확실하다"
+      ],
+      "answer": "반반이다",
+      "questionAlt": "가 상자에 별 4개와 세모 2개, 나 상자에 별 2개와 세모 4개"
+    },
+    {
+      "id": "chance-compare-073",
+      "type": "chance-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "같은 크기의 공을 잘 섞어 보지 않고 하나 꺼낼 때 ★ 공이 나올 가능성이 더 큰 상자는?",
+      "question": "stats/chance-compare-073.svg",
+      "choices": [
+        "가 상자",
+        "나 상자",
+        "같다",
+        "알 수 없다"
+      ],
+      "answer": "같다",
+      "questionAlt": "가 상자에 별 3개와 세모 3개, 나 상자에 별 3개와 세모 3개"
+    },
+    {
+      "id": "chance-compare-074",
+      "type": "chance-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "각 상자에서 공을 하나씩 꺼냅니다. 반드시 ▲가 나오는 상자는?",
+      "question": "stats/chance-compare-074.svg",
+      "choices": [
+        "나 상자",
+        "두 상자 모두",
+        "없다",
+        "가 상자"
+      ],
+      "answer": "가 상자",
+      "questionAlt": "가 상자에 별 0개와 세모 6개, 나 상자에 별 2개와 세모 4개"
+    },
+    {
+      "id": "chance-compare-075",
+      "type": "chance-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "두 상자에서 ★ 공을 뽑을 가능성을 같게 하려면 가 상자의 기호를 최소 몇 개 바꿀까요?",
+      "question": "stats/chance-compare-075.svg",
+      "choices": [
+        "3개",
+        "4개",
+        "1개",
+        "2개"
+      ],
+      "answer": "2개",
+      "questionAlt": "가 상자에 별 6개와 세모 0개, 나 상자에 별 4개와 세모 2개"
+    },
+    {
+      "id": "chance-compare-076",
+      "type": "chance-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "두 상자의 공을 모두 섞어 하나 뽑을 때 더 잘 나오는 기호는?",
+      "question": "stats/chance-compare-076.svg",
+      "choices": [
+        "★",
+        "▲",
+        "둘이 같다"
+      ],
+      "answer": "▲",
+      "questionAlt": "가 상자에 별 2개와 세모 4개, 나 상자에 별 2개와 세모 4개"
+    },
+    {
+      "id": "chance-compare-077",
+      "type": "chance-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "보지 않고 공을 하나 뽑을 때 ▲가 더 잘 나오는 상자는?",
+      "question": "stats/chance-compare-077.svg",
+      "choices": [
+        "가 상자",
+        "나 상자",
+        "같다",
+        "알 수 없다"
+      ],
+      "answer": "나 상자",
+      "questionAlt": "가 상자에 별 5개와 세모 1개, 나 상자에 별 3개와 세모 3개"
+    },
+    {
+      "id": "chance-compare-078",
+      "type": "chance-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "두 상자에서 ★ 공을 뽑을 가능성을 같게 하려면 가 상자의 기호를 최소 몇 개 바꿀까요?",
+      "question": "stats/chance-compare-078.svg",
+      "choices": [
+        "2개",
+        "3개",
+        "4개",
+        "1개"
+      ],
+      "answer": "3개",
+      "questionAlt": "가 상자에 별 1개와 세모 5개, 나 상자에 별 4개와 세모 2개"
+    },
+    {
+      "id": "chance-compare-079",
+      "type": "chance-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "두 상자의 공을 모두 섞어 하나 뽑을 때 더 잘 나오는 기호는?",
+      "question": "stats/chance-compare-079.svg",
+      "choices": [
+        "★",
+        "▲",
+        "둘이 같다"
+      ],
+      "answer": "★",
+      "questionAlt": "가 상자에 별 4개와 세모 2개, 나 상자에 별 4개와 세모 2개"
+    },
+    {
+      "id": "chance-compare-080",
+      "type": "chance-compare",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-compare"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "가 상자에서 ★ 공을 하나 빼고 나 상자에서 ▲ 공을 하나 빼면 ★를 뽑을 가능성은 어느 쪽이 더 클까요?",
+      "question": "stats/chance-compare-080.svg",
+      "choices": [
+        "알 수 없다",
+        "가 상자",
+        "나 상자",
+        "같다"
+      ],
+      "answer": "같다",
+      "questionAlt": "가 상자에 별 2개와 세모 4개, 나 상자에 별 1개와 세모 5개"
+    },
+    {
+      "id": "chance-words-081",
+      "type": "chance-words",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-words"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "보통 주사위 한 개를 던져 7이 나오는 일의 가능성을 말로 표현하면?",
+      "question": "",
+      "choices": [
+        "불가능하다",
+        "반반이다",
+        "일어날 것 같다",
+        "확실하다"
+      ],
+      "answer": "불가능하다"
+    },
+    {
+      "id": "chance-words-082",
+      "type": "chance-words",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-words"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "앞뒤가 나올 가능성이 같은 동전을 한 번 던져 앞면이 나오는 일의 가능성을 말로 표현하면?",
+      "question": "",
+      "choices": [
+        "반반이다",
+        "일어날 것 같다",
+        "확실하다",
+        "불가능하다"
+      ],
+      "answer": "반반이다"
+    },
+    {
+      "id": "chance-words-083",
+      "type": "chance-words",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-words"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "빨간 구슬만 든 주머니에서 구슬 하나를 꺼내면 빨간색인 일의 가능성을 말로 표현하면?",
+      "question": "",
+      "choices": [
+        "일어날 것 같다",
+        "확실하다",
+        "불가능하다",
+        "반반이다"
+      ],
+      "answer": "확실하다"
+    },
+    {
+      "id": "chance-words-084",
+      "type": "chance-words",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-words"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "당첨 1장, 꽝 99장인 제비를 무작위로 한 장 뽑아 당첨되는 일의 가능성을 말로 표현하면?",
+      "question": "",
+      "choices": [
+        "확실하다",
+        "불가능하다",
+        "일어나지 않을 것 같다",
+        "반반이다"
+      ],
+      "answer": "일어나지 않을 것 같다"
+    },
+    {
+      "id": "chance-words-085",
+      "type": "chance-words",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-words"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "똑같이 나눈 100칸 중 99칸이 별인 회전판에서 별에 멈추는 일의 가능성을 말로 표현하면?",
+      "question": "",
+      "choices": [
+        "불가능하다",
+        "반반이다",
+        "일어날 것 같다",
+        "확실하다"
+      ],
+      "answer": "일어날 것 같다"
+    },
+    {
+      "id": "chance-words-086",
+      "type": "chance-words",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-words"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "표시한 점에 알맞은 일은? 주사위의 각 눈이 나올 가능성은 같습니다.",
+      "question": "stats/chance-words-086.svg",
+      "choices": [
+        "7이 나온다",
+        "6 이하가 나온다",
+        "1이 나온다",
+        "짝수가 나온다"
+      ],
+      "answer": "짝수가 나온다",
+      "questionAlt": "왼쪽부터 0, 1/2, 1을 표시한 가능성 선에서 표시점은 가운데"
+    },
+    {
+      "id": "chance-words-087",
+      "type": "chance-words",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-words"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "표시한 점은 어떤 말과 어울리나요?",
+      "question": "stats/chance-words-087.svg",
+      "choices": [
+        "불가능하다",
+        "일어날 것 같다",
+        "반반이다",
+        "확실하다"
+      ],
+      "answer": "확실하다",
+      "questionAlt": "왼쪽부터 0, 1/2, 1을 표시한 가능성 선에서 표시점은 오른쪽 끝"
+    },
+    {
+      "id": "chance-words-088",
+      "type": "chance-words",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-words"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "상자에서 공을 하나 꺼낼 때 ★가 나올 가능성을 표시했습니다. 상자 안의 공은?",
+      "question": "stats/chance-words-088.svg",
+      "choices": [
+        "★ 1개와 ▲ 3개",
+        "모두 ▲",
+        "모두 ★",
+        "★ 2개와 ▲ 2개"
+      ],
+      "answer": "모두 ▲",
+      "questionAlt": "왼쪽부터 0, 1/2, 1을 표시한 가능성 선에서 표시점은 왼쪽 끝"
+    },
+    {
+      "id": "chance-words-089",
+      "type": "chance-words",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-words"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "제비 10장 중 한 장을 뽑습니다. 당첨될 가능성이 표시한 점과 가장 가까운 것은?",
+      "question": "stats/chance-words-089.svg",
+      "choices": [
+        "당첨 1장",
+        "당첨 5장",
+        "당첨 9장",
+        "당첨 10장"
+      ],
+      "answer": "당첨 9장",
+      "questionAlt": "왼쪽부터 0, 1/2, 1을 표시한 가능성 선에서 표시점은 가운데와 오른쪽 끝 사이"
+    },
+    {
+      "id": "chance-words-090",
+      "type": "chance-words",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-words"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "수 카드 10장에서 한 장을 뽑습니다. 짝수가 나올 가능성이 표시한 점과 가장 가까운 묶음은?",
+      "question": "stats/chance-words-090.svg",
+      "choices": [
+        "짝수 5장, 홀수 5장",
+        "모두 짝수",
+        "모두 홀수",
+        "짝수 1장, 홀수 9장"
+      ],
+      "answer": "짝수 1장, 홀수 9장",
+      "questionAlt": "왼쪽부터 0, 1/2, 1을 표시한 가능성 선에서 표시점은 왼쪽 끝과 가운데 사이"
+    },
+    {
+      "id": "chance-term-091",
+      "type": "chance-term",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-term",
+        "recall"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_short_answer",
+      "prompt": "어떤 일이 일어날 수 있는 정도를 나타내는 세 글자의 말입니다. 알맞은 낱말을 쓰세요.",
+      "question": "",
+      "choices": [
+        "합계",
+        "횟수",
+        "평균",
+        "가능성"
+      ],
+      "answer": "가능성",
+      "acceptedAnswers": [
+        "가능성"
+      ],
+      "acceptedMatchContains": false
+    },
+    {
+      "id": "chance-meaning-092",
+      "type": "chance-meaning",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-meaning"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "어떤 일이 일어날 가능성이 반반이라는 뜻은?",
+      "question": "",
+      "choices": [
+        "항상 일어난다",
+        "두 번 중 꼭 한 번 일어난다",
+        "일어날 때와 아닐 때의 가능성이 같다",
+        "한 번도 일어나지 않는다"
+      ],
+      "answer": "일어날 때와 아닐 때의 가능성이 같다"
+    },
+    {
+      "id": "chance-meaning-093",
+      "type": "chance-meaning",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-meaning"
+      ],
+      "difficulty": 1,
+      "renderKind": "text_choice",
+      "prompt": "가능성이 0인 일은 어떤 일인가요?",
+      "question": "",
+      "choices": [
+        "반드시 일어나는 일",
+        "일어날 수 없는 일",
+        "드물게 일어나는 일",
+        "반반인 일"
+      ],
+      "answer": "일어날 수 없는 일"
+    },
+    {
+      "id": "chance-reason-094",
+      "type": "chance-reason",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-reason"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "상자에 든 공의 색과 개수를 모릅니다. 하나를 꺼낼 때 흰 공이 나올 가능성은?",
+      "question": "",
+      "choices": [
+        "1/2",
+        "1",
+        "알 수 없다",
+        "0"
+      ],
+      "answer": "알 수 없다"
+    },
+    {
+      "id": "chance-fraction-095",
+      "type": "chance-fraction",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-fraction"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "회전판의 ★ 칸은 전체의 4/8입니다. ★가 나올 가능성을 기약분수로 나타내면?",
+      "question": "stats/chance-fraction-095.svg",
+      "choices": [
+        "3/4",
+        "1/8",
+        "1/4",
+        "1/2"
+      ],
+      "answer": "1/2",
+      "questionAlt": "똑같이 나눈 회전판의 각 칸은 시계 방향으로 ★, ★, ●, ●, ★, ●, ★, ●"
+    },
+    {
+      "id": "chance-fraction-096",
+      "type": "chance-fraction",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-fraction"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "제비 12장 중 절반이 당첨입니다. 12 × 1/2을 계산해 당첨 제비 수를 구하세요.",
+      "question": "",
+      "choices": [
+        "12장",
+        "2장",
+        "4장",
+        "6장"
+      ],
+      "answer": "6장"
+    },
+    {
+      "id": "chance-reason-097",
+      "type": "chance-reason",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-reason"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "내일 우리 학교 운동장에 비가 올 가능성을 주어진 정보만으로 수로 나타내면?",
+      "question": "",
+      "choices": [
+        "0",
+        "1/2",
+        "1",
+        "알 수 없다"
+      ],
+      "answer": "알 수 없다"
+    },
+    {
+      "id": "chance-fraction-098",
+      "type": "chance-fraction",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-fraction"
+      ],
+      "difficulty": 2,
+      "renderKind": "text_choice",
+      "prompt": "★ 칸은 전체의 1/4, ▲ 칸도 1/4입니다. ★ 또는 ▲에 멈출 가능성은?",
+      "question": "stats/chance-fraction-098.svg",
+      "choices": [
+        "1/2",
+        "1",
+        "알 수 없다",
+        "0"
+      ],
+      "answer": "1/2",
+      "questionAlt": "똑같이 나눈 회전판의 각 칸은 시계 방향으로 ★, ▲, ●, ●"
+    },
+    {
+      "id": "chance-reason-099",
+      "type": "chance-reason",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-reason"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "앞뒤가 나올 가능성이 같은 동전을 던져 앞면이 세 번 연속 나왔습니다. 다음에 앞면이 나올 가능성은?",
+      "question": "",
+      "choices": [
+        "1",
+        "알 수 없다",
+        "0",
+        "1/2"
+      ],
+      "answer": "1/2"
+    },
+    {
+      "id": "chance-reason-100",
+      "type": "chance-reason",
+      "tags": [
+        "math",
+        "elementary-5-2",
+        "possibility",
+        "chance-reason"
+      ],
+      "difficulty": 3,
+      "renderKind": "text_choice",
+      "prompt": "빨간 공 3개와 파란 공 3개 중 빨간 공을 꺼냈다가 다시 넣고 섞었습니다. 다시 하나 뽑을 때 빨간 공일 가능성은?",
+      "question": "",
+      "choices": [
+        "알 수 없다",
+        "0",
+        "1/2",
+        "1"
+      ],
+      "answer": "1/2"
+    }
+  ]
+}

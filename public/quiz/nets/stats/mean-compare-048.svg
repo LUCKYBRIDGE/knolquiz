@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 480 216" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#172e48">
+<title>가 모둠 20, 24점, 나 모둠 18, 22, 23점</title>
+<rect width="480" height="216" fill="white"/>
+<rect x="8" y="12" width="464" height="90" rx="5" fill="#d8efff"/><text x="90" y="70" font-size="30">가 모둠</text><text x="210" y="70" font-size="30">20점</text><text x="314" y="70" font-size="30">24점</text>
+<rect x="8" y="112" width="464" height="90" rx="5" fill="#ffedc8"/><text x="90" y="170" font-size="30">나 모둠</text><text x="210" y="170" font-size="30">18점</text><text x="314" y="170" font-size="30">22점</text><text x="418" y="170" font-size="30">23점</text>
+</svg>

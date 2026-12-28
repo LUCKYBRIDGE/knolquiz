@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 480 216" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#172e48">
+<title>달린 거리 (m) 월요일 150, 화요일 200, 수요일 250, 목요일 200</title>
+<rect width="480" height="216" fill="white"/>
+<text x="240" y="25" font-size="25">달린 거리 (m)</text><rect x="27" y="104" width="66" height="66" rx="5" fill="#55adc0"/><text x="60" y="101" font-size="27">150</text><text x="60" y="207" font-size="28">월</text><rect x="147" y="82" width="66" height="88" rx="5" fill="#55adc0"/><text x="180" y="79" font-size="27">200</text><text x="180" y="207" font-size="28">화</text><rect x="267" y="60" width="66" height="110" rx="5" fill="#55adc0"/><text x="300" y="57" font-size="27">250</text><text x="300" y="207" font-size="28">수</text><rect x="387" y="82" width="66" height="88" rx="5" fill="#55adc0"/><text x="420" y="79" font-size="27">200</text><text x="420" y="207" font-size="28">목</text><path d="M10 171H470" stroke="#172e48" stroke-width="2"/>
+</svg>

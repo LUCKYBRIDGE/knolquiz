@@ -11255,6 +11255,7 @@ const testRuntime = window.JumpmapTestRuntime.create({
 });
 
 const readLauncherSetup = () => {
+  if(window.knolQuizClimb)return window.knolQuizClimb.setup;
   try {
     const raw = window.localStorage?.getItem(LAUNCHER_SETUP_STORAGE_KEY);
     if (!raw) return null;
@@ -11464,7 +11465,8 @@ const maybeAutoStartJumpmapPlayMode = () => {
       document.documentElement.classList.add('jumpmap-play-launch');
       document.body.classList.add('play-launch');
       document.title = '놀퀴즈 - 점프맵';
-      ensureJumpmapMainMenuFloatingButton();
+      if(!window.knolQuizClimb)ensureJumpmapMainMenuFloatingButton();
+      else if(els.testExit)els.testExit.hidden=true;
       if (els.testExit) {
         els.testExit.textContent = '메인메뉴';
       }

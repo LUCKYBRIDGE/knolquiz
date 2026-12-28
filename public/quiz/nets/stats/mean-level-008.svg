@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 480 216" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#172e48">
+<title>쌓기나무 수는 왼쪽부터 4개, 1개, 2개, 5개</title>
+<rect width="480" height="216" fill="white"/>
+<text x="60" y="64" font-size="32">4</text><rect x="23" y="171" width="74" height="30" rx="5" fill="#2486a2"/><rect x="23" y="139" width="74" height="30" rx="5" fill="#2486a2"/><rect x="23" y="107" width="74" height="30" rx="5" fill="#2486a2"/><rect x="23" y="75" width="74" height="30" rx="5" fill="#2486a2"/>
+<text x="180" y="160" font-size="32">1</text><rect x="143" y="171" width="74" height="30" rx="5" fill="#2486a2"/>
+<text x="300" y="128" font-size="32">2</text><rect x="263" y="171" width="74" height="30" rx="5" fill="#2486a2"/><rect x="263" y="139" width="74" height="30" rx="5" fill="#2486a2"/>
+<text x="420" y="32" font-size="32">5</text><rect x="383" y="171" width="74" height="30" rx="5" fill="#2486a2"/><rect x="383" y="139" width="74" height="30" rx="5" fill="#2486a2"/><rect x="383" y="107" width="74" height="30" rx="5" fill="#2486a2"/><rect x="383" y="75" width="74" height="30" rx="5" fill="#2486a2"/><rect x="383" y="43" width="74" height="30" rx="5" fill="#2486a2"/>
+</svg>
