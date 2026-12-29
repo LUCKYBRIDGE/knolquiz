@@ -76,7 +76,7 @@ function warn(e) {
   $('error').textContent =
     {
       400: '입력한 값을 확인해 주세요.',
-      403: '교사 키 또는 참여 권한을 확인해 주세요.',
+      403: '로그인한 계정의 학급과 참여 권한을 확인해 주세요.',
       409: '이미 사용 중인 번호이거나 끝난 방입니다. 기존 참여자는 같은 기기에서 이어 주세요.',
       423: '다른 탭에서 이미 풀고 있어요. 원래 탭에서 이어 주세요.',
       410: '방이 없거나 만료되었습니다.',
@@ -133,10 +133,10 @@ async function monitor(action) {
     }
     if (!r.start)
       $('room').innerHTML =
-        `<div class="row"><div><small>${r.classId}반 · ${names[r.bank]}</small><h1>참여 코드</h1><code>${r.code}</code></div><img alt="학생 참여 QR 코드" src="${teacher.qr}"></div>`;
+        `<div class="row"><div><small>${teacher.key ? r.classId + '반' : '우리 반'} · ${names[r.bank]}</small><h1>참여 코드</h1><code>${r.code}</code></div><img alt="학생 참여 QR 코드" src="${teacher.qr}"></div>`;
     else
       $('room').innerHTML =
-        `<small>${r.classId}반 · ${names[r.bank]} · ${r.code}</small><h1>${r.now >= r.end ? '최종 결과' : r.now < r.start ? '잠시 후 시작' : '남은 시간 ' + clock(r.end - r.now)}</h1>`;
+        `<small>${teacher.key ? r.classId + '반' : '우리 반'} · ${names[r.bank]} · ${r.code}</small><h1>${r.now >= r.end ? '최종 결과' : r.now < r.start ? '잠시 후 시작' : '남은 시간 ' + clock(r.end - r.now)}</h1>`;
     if (r.start && r.now < r.end) {
       $('room').insertAdjacentHTML(
         'beforeend',
@@ -306,7 +306,7 @@ function report() {
     students.get(r.num).push(r);
   }
   $('report').innerHTML =
-    `<h2>${teacher.classId}반 · ${students.size}명</h2>` +
+    `<h2>${teacher.key ? teacher.classId + '반' : '우리 반'} · ${students.size}명</h2>` +
     (students.size
       ? '<div id="allTypes"></div>' +
         '<h2>학생별 학습 기록</h2><p>번호를 펼치면 유형별로 가장 최근에 푼 수업과 누적 결과를 볼 수 있어요. 두 수업 이상에서 틀린 유형은 횟수를 강조합니다. 풀이 수가 적을 때는 더 풀어 본 뒤 판단해 주세요.</p><label>오답이 있는 학생 찾기<select id="focus"><option value="">전체 학생</option></select></label><div id="students"></div>'
@@ -403,7 +403,9 @@ $('year').onchange = async () => {
 $('setup').onsubmit = async (e) => {
   e.preventDefault();
   const f = new FormData(e.target);
-  teacher = { key: f.get('key'), classId: +f.get('classId') };
+  // Story scopes ownership by authenticated account and classroom. Keep the
+  // existing default results bucket for compatibility with saved lessons.
+  teacher = f.has('key') ? { key: f.get('key'), classId: +f.get('classId') } : { classId: 1 };
   for (const b of e.target.querySelectorAll('button')) b.disabled = true;
   try {
     if (e.submitter?.value === 'history') await history();
@@ -425,7 +427,7 @@ $('setup').onsubmit = async (e) => {
       show('board');
       await monitor('board');
     }
-    e.target.elements.key.value = '';
+    if (e.target.elements.key) e.target.elements.key.value = '';
   } catch (e2) {
     warn(e2);
   } finally {
@@ -794,8 +796,9 @@ async function verify() {
     $('teacher').open = role === 'teacher';
     if (role === 'teacher') {
       if (new URLSearchParams(location.search).get('game') === 'jump') $('setup').elements.game.value = 'jump';
-      $('keyField').hidden = !user.requiresKey;
-      $('setup').elements.key.required = user.requiresKey;
+      const localFields = $('localTeacherFields');
+      if (user.requiresKey) localFields.replaceWith(localFields.content.cloneNode(true));
+      else localFields.remove();
       for (const [file, label] of Object.entries(names)) {
         if (user.banks.includes(file)) $('setup').elements.bank.add(new Option(label, file));
         $('filter').add(new Option(label, file));

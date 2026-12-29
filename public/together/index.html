@@ -43,10 +43,10 @@
       <details id="teacher" hidden>
         <summary>교사 · 방 만들기와 학습 기록</summary>
         <form id="setup">
-          <label id="keyField"
-            >교사 전용 키<input name="key" type="password" required autocomplete="off"
-          /></label>
-          <label>학급 번호 <input name="classId" type="number" value="1" required min="1" max="99" /></label>
+          <template id="localTeacherFields">
+            <label>교사 전용 키<input name="key" type="password" required autocomplete="off" /></label>
+            <label>학급 번호<input name="classId" type="number" value="1" required min="1" max="99" /></label>
+          </template>
           <label
             >경기 방식<select name="game">
               <option value="quiz">퀴즈 · 점수</option>
@@ -78,7 +78,7 @@
           <button value="create">실시간 방 만들기</button
           ><button class="light" value="history">학습 기록 보기</button>
           <details>
-            <summary>기존 방 다시 열기</summary>
+            <summary>참여 코드로 기존 방 다시 열기</summary>
             <label>참여 코드<input name="resume" inputmode="numeric" maxlength="6" /></label>
             <button class="light" value="resume">다시 열기</button>
           </details>
