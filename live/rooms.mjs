@@ -85,6 +85,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
       db.exec('COMMIT');
       for (const { r, p, correct, answered, skills, resolve } of batch) {
         cache.delete([r.owner, r.classId, r.expires].join(':'));
+        delete p.resume;
         Object.assign(p, { correct, answered, skills, score: correct * 10 });
         resolve();
       }
@@ -292,11 +293,34 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
     const r = active(b.code);
     requireThat(user.role === 'student' && r.group === user.group && user.num === b.num, 403);
     if (action === 'preview') {
+      const current = r.players.get(b.num);
+      requireThat(!current || current.account === user.id, 403);
+      if (current && (current.saving || current.answered !== undefined)) return { submitted: true };
       requireThat(!r.end || time < r.end, 409);
-      return info(r);
+      return { ...info(r), round: r.id, generation: current?.generation || 0 };
     }
     requireThat(valid(b.num, 99) && b.num > 0);
     if (action === 'join') {
+      const current = r.players.get(b.num);
+      if (b.transfer === true) {
+        requireThat(b.round === r.id && (!r.end || time < r.end), 409);
+        requireThat(!current || current.account === user.id, 403);
+        // Compare the seat observed before loading assets. A delayed older join
+        // must never reclaim a seat that has already changed hands.
+        requireThat(b.generation === (current?.generation || 0), 412);
+        if (current) {
+          requireThat(!current.saving && current.answered === undefined, 409);
+          const useLocal = current.token === b.previous;
+          current.token = token();
+          current.generation++;
+          current.last = time;
+          current.endWait?.();
+          return {
+            ...info(r), round: r.id, token: current.token, generation: current.generation,
+            useLocal, resume: current.resume, score: current.score, peak: current.peak,
+          };
+        }
+      }
       requireThat(
         (!r.start || (b.late === true && time < r.end)) &&
           !r.players.has(b.num) &&
@@ -308,6 +332,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
         account: user.id,
         num: b.num,
         token: token(),
+        generation: 1,
         score: 0,
         ...(r.jump ? { height: 0, peak: 0 } : {}),
         last: time,
@@ -315,10 +340,11 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
       };
       r.players.set(p.num, p);
       invitations.notify(r.group, r.players.size >= 60 ? undefined : user.id);
-      return { ...info(r), token: p.token };
+      return { ...info(r), round: r.id, token: p.token, generation: p.generation };
     }
     const p = r.players.get(b.num);
-    requireThat(p && p.account === user.id && p.token === b.token, 403);
+    requireThat(p && p.account === user.id, 403);
+    requireThat(p.token === b.token, p.generation > 1 ? 412 : 403);
     p.last = time;
     // Bound totals by elapsed round time, without limiting play to one set.
     const maxAttempts = r.jump ? r.size + Math.max(0, Math.floor((Math.min(time, r.end) - r.start) / 250)) : r.size;
@@ -339,17 +365,24 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
           signal?.removeEventListener('abort', done);
           r.waiters.delete(done);
           p.waiting = false;
+          delete p.endWait;
           resolve();
         };
         const timeout = setTimeout(done, 25000);
+        p.endWait = done;
         r.waiters.add(done);
         signal?.addEventListener('abort', done, { once: true });
       });
       active(r.code);
+      requireThat(p.token === b.token, 412);
     } else if (action === 'score') {
       requireThat(r.start && time >= r.start && valid(b.score, maxAttempts * 10) && b.score % 10 === 0);
       if (time < r.end && !p.saving && p.answered === undefined) {
+        if (b.resume !== undefined) {
+          requireThat(typeof b.resume === 'string' && /^[A-Za-z0-9+/]{38,700}={0,2}$/.test(b.resume));
+        }
         recordHeight();
+        if (b.resume && b.score >= p.score) p.resume = b.resume;
         // Optional for older clients. Room-local insertion order is stable until expiry.
         if (r.jump && valid(b.x, 4000) && valid(b.y, r.course === 'hansan-v2' ? 36000 : 12000)) {
           p.point = { x: b.x, y: b.y, at: time };
