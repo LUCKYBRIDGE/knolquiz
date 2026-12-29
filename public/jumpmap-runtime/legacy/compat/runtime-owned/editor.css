@@ -3503,3 +3503,65 @@ body.play-launch .test-header {
     height: auto;
   }
 }
+
+/* The live frame is shorter than the solo viewport. Keep each question part in flow. */
+.live-climb:has(.test-quiz-panel:not(.hidden)) .jumpmap-audio-widget,
+.live-climb .test-quiz-feedback:empty {
+  display: none;
+}
+.live-climb .test-quiz-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(6px, 1.4vw, 16px);
+}
+.live-climb .test-quiz-card > * { flex: none; }
+.live-climb .test-quiz-prompt {
+  font: 800 clamp(17px, min(3vw, 5vh), 34px)/1.28 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.live-climb .test-quiz-body {
+  flex: 1 0 auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.live-climb .test-quiz-question-wrap {
+  min-width: 0;
+  padding: 4px;
+}
+.live-climb .test-quiz-question-img {
+  width: 100%;
+  height: clamp(120px, 32vh, 420px);
+  max-height: none;
+}
+.live-climb .test-quiz-choices { gap: 6px; }
+.live-climb .test-quiz-choice {
+  min-height: 56px;
+  padding: 4px;
+  overflow: visible;
+}
+.live-climb .test-quiz-choice img {
+  width: 100%;
+  height: clamp(74px, 19vh, 240px);
+  max-height: none;
+}
+.live-climb .test-quiz-choice-text {
+  font: 750 clamp(16px, 2.8vw, 32px)/1.24 system-ui, sans-serif;
+  padding: 5px 4px 5px 24px;
+}
+.live-climb .test-quiz-choice-badge {
+  top: 3px;
+  left: 3px;
+  width: 21px;
+  height: 21px;
+  font-size: 13px;
+}
+.live-climb .test-quiz-feedback { font-size: clamp(16px, 2.5vw, 26px); }
+.live-climb .test-quiz-actions button { font-size: 17px; padding: 8px; }
+@media (min-width: 620px) {
+  .live-climb .test-quiz-body:has(.test-quiz-question-wrap:not(.hidden)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  .live-climb .test-quiz-question-img { height: clamp(135px, 45vh, 480px); }
+}

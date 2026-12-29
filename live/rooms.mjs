@@ -330,6 +330,10 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
       requireThat(r.start && time >= r.start && valid(b.score, r.size * 10) && b.score % 10 === 0);
       if (time < r.end && !p.saving && p.answered === undefined) {
         recordHeight();
+        // Optional for older clients. Room-local insertion order is stable until expiry.
+        if (r.jump && valid(b.x, 4000) && valid(b.y, 12000)) {
+          p.point = { x: b.x, y: b.y, at: time };
+        }
         p.score = Math.max(p.score, b.score);
       }
     } else if (action === 'finish') {
@@ -352,7 +356,21 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
         wake(r);
       }
     } else requireThat(['wait', 'state'].includes(action));
-    return { now: now(), start: r.start, end: r.end };
+    const response = { now: now(), start: r.start, end: r.end };
+    if (action === 'score' && r.jump && time < r.end && p.point && p.answered === undefined) {
+      // 1 byte for the temporary slot, 2 bytes per axis. Never send account IDs.
+      const packed = Buffer.alloc(5 * (r.players.size - 1));
+      let offset = 0, slot = 0;
+      for (const peer of r.players.values()) {
+        slot++;
+        if (peer === p || !peer.point || peer.answered !== undefined || time - peer.point.at > 15000) continue;
+        packed[offset++] = slot;
+        offset = packed.writeUInt16BE(peer.point.x, offset);
+        offset = packed.writeUInt16BE(peer.point.y, offset);
+      }
+      response.peers = packed.subarray(0, offset).toString('base64');
+    }
+    return response;
   }
   return {
     request,

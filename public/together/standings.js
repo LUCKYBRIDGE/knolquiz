@@ -15,7 +15,7 @@ export function standings(room) {
   const max = Math.max(1, value(sorted[0] || { peak: 0, score: 0 }, room.jump));
   return sorted
     .map(
-      (p) => `<div class="runner"><b>${p.place}위</b><span>${p.num}번</span>
+      (p) => `<div class="runner"${p.place === 1 ? ' data-first' : ''}><b>${p.place}위</b><span>${p.num}번</span>
    <div class="track"><i style="width:${(100 * value(p, room.jump)) / max}%"></i></div>
    <strong>${room.jump ? meters(p.peak) : p.score + '점'}</strong>
    <small>${p.offline ? '연결 확인' : room.jump ? '현재 ' + meters(p.height) + ' · ' + p.score + '점' : p.answered !== undefined ? '제출 완료' : p.late ? '중간 합류' : '도전 중'}</small></div>`,

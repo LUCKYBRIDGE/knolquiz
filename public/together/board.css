@@ -64,7 +64,7 @@ main:has(#board:not([hidden])) {
   grid-column: 2/-1;
   text-align: right;
 }
-.runner:first-child {
+.runner[data-first] {
   background: #fff1b9;
   color: #653606;
 }
@@ -236,4 +236,87 @@ main:has(.climbing) {
   width: 100%;
   height: calc(100dvh - 130px);
   border: none;
+}
+
+#leaveGame {
+  width: auto;
+  margin: 0;
+  padding: 7px 14px;
+}
+#station #stop {
+  background: #ac3039;
+  color: white;
+  border-color: #ac3039;
+}
+
+/* Eight rows of three on a classroom display. Keep the ordinary mobile flow. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  body:has(#board.live-map:not([hidden])) header {
+    max-width: 1800px;
+    padding: 6px 20px;
+  }
+  main:has(#board.live-map:not([hidden])) {
+    max-width: 1800px;
+    padding: 0 12px 8px;
+  }
+  #board.live-map:not([hidden]) {
+    grid-template-columns: clamp(220px, 21vw, 350px) minmax(0, 1fr);
+    padding: 12px;
+    gap: 14px;
+  }
+  .live-map #station {
+    padding: 10px;
+  }
+  .live-map #station h1 {
+    font-size: clamp(20px, 2vw, 34px);
+    margin: 4px 0;
+  }
+  .live-map #station code {
+    font-size: clamp(25px, 4.5vh, 44px);
+  }
+  .live-map #station img {
+    width: min(100%, 28vh);
+  }
+  .live-map #station button {
+    padding: 8px 4px;
+    font-size: clamp(14px, 1.3vw, 19px);
+  }
+  .live-map #inviteState {
+    font-size: 14px;
+    margin: 6px 0 0;
+  }
+  .live-map #roster {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .live-map #roster > * {
+    margin: 0;
+    font-size: clamp(14px, 1.35vw, 22px);
+  }
+  .live-map #roster h2:last-child {
+    order: -1;
+    color: #1463ac;
+    font-size: clamp(18px, 1.6vw, 28px);
+  }
+  .live-map #standings {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 10px;
+  }
+  .live-map .runner {
+    column-gap: 6px;
+    font-size: clamp(16px, 1.45vw, 26px);
+    grid-template-columns: 2.4em 2.3em minmax(0, 1fr) auto;
+    min-height: calc((100dvh - 180px) / 8);
+    line-height: 1.14;
+    padding: 4px 6px;
+    row-gap: 0;
+  }
+  .live-map .runner b, .live-map .runner strong {
+    font-size: 1.08em;
+  }
+  .live-map .runner small {
+    font-size: .88em;
+  }
 }
