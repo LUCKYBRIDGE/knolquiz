@@ -424,3 +424,47 @@ test('jump rounds accumulate score and mistakes, persisting only the final resul
   assert.deepEqual(player.types,[[1,101,41]]);
   assert.equal(count(),1);
 });
+
+test('same account transfers its seat, cancels the old wait, and rejects stale writes and racing joins', async t => {
+  const { call, create, teacher, advance, count } = setup(t);
+  const {code} = await create();
+  const seat = { code, num: 1 }, host = { code, key: teacher.key };
+  const transfer = async () => {
+    const { round, generation } = await call('preview', seat);
+    return { ...seat, round, generation, transfer: true, late: true };
+  };
+  const original = await call('join', await transfer());
+  const old = {...seat, token: original.token};
+  const {end} = await call('start', host);
+  advance(5000);
+  const resume = 'a'.repeat(80);
+  await call('score', {...old,score:10,resume});
+  const waiting = assert.rejects(call('wait',{...old,end}),{status:412});
+  const request = await transfer();
+  await assert.rejects(call('join', request, undefined, {...actor(seat),id:'another'}), {status:403});
+  await assert.rejects(call('join', request, undefined, {...actor(seat),group:'other'}), {status:403});
+  const next = await call('join', request);
+  await waiting;
+  assert.notEqual(next.token, old.token);
+  assert.equal(next.resume,resume);
+  assert.equal(next.end,end);
+  assert.equal(next.score,10);
+  assert.equal(next.useLocal,false);
+  await assert.rejects(call('join',request),{status:412});
+  await assert.rejects(call('state',old),{status:412});
+  await assert.rejects(call('score',{...old,score:100}),{status:412});
+  const local = await call('join',{...await transfer(), previous:next.token});
+  assert.ok(local.useLocal);
+  const current = {...seat,token:local.token};
+  const board=await call('board',host);
+  assert.equal(board.players.length,1);
+  assert.equal(board.players[0].score,10);
+  assert.equal(board.players[0].resume,undefined);
+  assert.equal(count(),0);
+  await call('stop',host);
+  await assert.rejects(call('finish',{...old,correct:1,answered:1,misses:'0'}),{status:412});
+  await call('finish',{...current,correct:1,answered:2,misses:'1'});
+  assert.equal(count(),1);
+  assert.equal((await call('preview',seat)).submitted,true);
+  await assert.rejects(call('join',{...request,generation:local.generation}),{status:409});
+});

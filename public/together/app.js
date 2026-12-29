@@ -78,10 +78,10 @@ function warn(e) {
       400: '입력한 값을 확인해 주세요.',
       403: '로그인한 계정의 학급과 참여 권한을 확인해 주세요.',
       409: e.action === 'join'
-        ? '이 번호로 이미 참여했거나 입장이 마감됐어요. 처음 참여한 기기와 브라우저에서 다시 열어 주세요.'
+        ? '이 방은 입장이 마감됐거나 제출을 처리 중이에요.'
         : e.action === 'preview' ? '이미 끝난 방입니다. 선생님께 새 참여 코드를 확인해 주세요.'
         : e.action === 'submitted' ? '이미 결과를 제출한 방입니다.' : '현재 방 상태를 확인해 주세요.',
-      423: '다른 탭에서 이미 풀고 있어요. 원래 탭에서 이어 주세요.',
+      412: '새 화면에서 이어서 참여하고 있어요.',
       410: '방이 없거나 만료되었습니다.',
       429: '잠시 후 다시 시도해 주세요.',
     }[e.status] || '함께 플레이 서버에 연결할 수 없습니다. 연결을 확인해 주세요.';
@@ -466,7 +466,7 @@ async function prepare(room) {
   );
   return questions;
 }
-function play(room, questions, release) {
+function play(room, questions) {
   show('game');
   const { num, token, code } = room;
   const auth = { num, token, code };
@@ -478,13 +478,13 @@ function play(room, questions, release) {
     playing = false,
     scoring = false;
   const now = () => Date.now() + offset;
+  let displaced = false;
   const persist = () =>
-    recovery.remember(room, now()).catch(() => {
+    !displaced && recovery.remember(room, now()).catch(() => {
       $('sync').textContent = '이 기기에 이어하기를 저장할 수 없어요.';
     });
   const forget = () => {
     recovery.forget(room);
-    release();
   };
   $('leaveGame').hidden = false;
   $('leaveGame').onclick = async () => {
@@ -498,13 +498,25 @@ function play(room, questions, release) {
     clearInterval(timer);
     stopClimb?.();
     await persist();
-    release();
     location.replace('../');
   };
   const score = () => room.correct * 10;
   let stopClimb;
+  function transferred() {
+    if (displaced) return;
+    displaced = done = true;
+    clearInterval(timer);
+    recovery.detach();
+    stopClimb?.();
+    stopClimb = null;
+    $('leaveGame').hidden = true;
+    $('game').classList.remove('climbing');
+    $('sync').textContent = '';
+    stage.innerHTML = '<h1>새 화면에서 이어서 참여하고 있어요</h1><p>이 화면은 닫아도 됩니다.</p>';
+  }
   const heights = () => (room.jump ? { height: room.climb?.height || 0, peak: room.climb?.peak || 0 } : {});
   function record(result) {
+    if (done) return;
     const id = ids[room.answered % room.size];
     if (!result.correct) room.mistakes[id] = (room.mistakes[id] || 0) + 1;
     room.answered++;
@@ -552,6 +564,7 @@ function play(room, questions, release) {
         if (response.end && response.now >= response.end) return;
       } catch (e) {
         if (done) return;
+        if (e.status === 412) return transferred();
         if ([403, 410].includes(e.status)) {
           warn(e);
           forget();
@@ -570,16 +583,22 @@ function play(room, questions, release) {
     const pos = room.jump && !document.hidden && window.knolQuizClimb?.sample?.();
     const payload = { score: score(), ...heights() };
     if (pos) Object.assign(payload, { x: Math.round(pos.x), y: Math.round(pos.y) });
-    const value = JSON.stringify(payload);
+    const value = JSON.stringify([payload, room.answered]);
     if (playing && (pos || sent !== value) && !scoring) {
       scoring = true;
       try {
+        if (room.round) {
+          const position = pos || room.climb?.position;
+          payload.resume = await recovery.seal(room, position);
+        }
+        if (done) return;
         const state = await api('score', { ...auth, ...payload });
         if (done) return;
         update(state);
         if (pos) window.knolQuizClimb?.showPeers?.(state.peers);
         sent = value;
-      } catch {
+      } catch (e) {
+        if (e.status === 412) return transferred();
         if (!done) $('sync').textContent = '점수를 다음 갱신 때 다시 보냅니다.';
       } finally {
         scoring = false;
@@ -593,6 +612,7 @@ function play(room, questions, release) {
     done = true;
     clearInterval(timer);
     stopClimb?.();
+    stopClimb = null;
     $('game').classList.remove('climbing');
     room.finished = true;
     persist();
@@ -622,6 +642,7 @@ function play(room, questions, release) {
         stage.insertAdjacentHTML('beforeend', '<a href="./">나가기</a>');
         return;
       } catch (e) {
+        if (e.status === 412) return transferred();
         if ([400, 403, 410].includes(e.status)) break;
         $('sync').textContent = '제출을 다시 시도하고 있어요. 이 창을 열어 두세요.';
         await sleep(delay);
@@ -736,7 +757,6 @@ function play(room, questions, release) {
     () => {
       done = true;
       clearInterval(timer);
-      release();
     },
     { once: true },
   );
@@ -745,47 +765,64 @@ function play(room, questions, release) {
   tick();
   listen();
 }
+function validProgress(saved, state, questions) {
+  if (!saved || !Number.isSafeInteger(saved.answered) || saved.answered < 0 ||
+      !Number.isSafeInteger(saved.correct) || saved.correct < 0 || saved.correct > saved.answered ||
+      (!state.jump && saved.answered > state.size) || saved.correct * 10 < (state.score || 0)) return false;
+  const counts = typeCounts(questions.map(typeId), saved.answered);
+  let total = 0;
+  for (const [id, count] of counts) {
+    const n = saved.mistakes?.[id] ?? 0;
+    if (!Number.isInteger(n) || n < 0 || n > count) return false;
+    total += n;
+  }
+  return total === saved.answered - saved.correct;
+}
+
 async function enter(seat, automatic = false) {
-  await recovery.seatLock(seat, async (release) => {
-    const saved = await recovery.checkpoint(seat);
-    if (saved) {
-      try {
-        const state = await api('state', { code: seat.code, num: seat.num, token: saved.token });
-        const received = Date.now();
-        if (state.submitted) {
-          recovery.forget(saved);
-          throw Object.assign(new Error(), { status: 409, action: 'submitted' });
-        }
-        const questions = await prepare(state);
-        if (!Number.isSafeInteger(saved.answered) || saved.answered < 0 || !Number.isSafeInteger(saved.correct) ||
-            saved.correct < 0 || saved.correct > saved.answered || (!state.jump && saved.answered > state.size))
-          throw Object.assign(new Error(), { status: 400 });
-        const wrong = saved.mistakes || {};
-        const counts = typeCounts(questions.map(typeId), saved.answered);
-        let total = 0;
-        for (const [id, count] of counts) {
-          const n = wrong[id] ?? 0;
-          if (!Number.isInteger(n) || n < 0 || n > count) throw Object.assign(new Error(), { status: 400 });
-          total += n;
-        }
-        if (total !== saved.answered - saved.correct)
-          throw Object.assign(new Error(), { status: 400 });
-        play({ ...saved, ...state, now: state.now + Date.now() - received }, questions, release);
-        return;
-      } catch (error) {
-        if ([403, 410].includes(error.status)) recovery.forget(saved);
-        throw error;
-      }
+  const saved = await recovery.checkpoint(seat);
+  if (automatic && !saved) return;
+  let preview;
+  try {
+    preview = await api('preview', seat);
+  } catch (error) {
+    // Preserve late submission retries after the host closed the round.
+    if (error.status !== 409 || !saved) throw error;
+    const state = await api('state', { ...seat, token: saved.token });
+    if (state.submitted) {
+      recovery.forget(saved);
+      throw Object.assign(new Error(), { status: 409, action: 'submitted' });
     }
-    if (automatic) {
-      release();
-      return;
-    }
-    const preview = await api('preview', seat);
-    const questions = await prepare(preview);
-    const room = await api('join', { ...seat, late: true });
-    play({ ...room, num: seat.num, answered: 0, correct: 0 }, questions, release);
+    const questions = await prepare(state);
+    if (!validProgress(saved, state, questions)) throw Object.assign(new Error(), { status: 400 });
+    play({ ...saved, ...state }, questions);
+    return;
+  }
+  if (preview.submitted) {
+    if (saved) recovery.forget(saved);
+    throw Object.assign(new Error(), { status: 409, action: 'submitted' });
+  }
+  if (automatic && (preview.round !== saved.round || preview.generation !== saved.generation)) return;
+  const questions = await prepare(preview);
+  // Do not displace the previous player until this browser has the question assets.
+  const latest = await recovery.checkpoint(seat);
+  const state = await api('join', {
+    ...seat, late: true, transfer: true, previous: latest?.token,
+    round: preview.round, generation: preview.generation,
   });
+  state.num = seat.num;
+  const remote = await recovery.restore(state);
+  const local = state.useLocal && latest?.round === state.round ? latest : null;
+  const progress = [local, remote].filter(item => validProgress(item, state, questions))
+    .sort((a, b) => b.answered - a.answered)[0] ||
+    { answered: (state.score || 0) / 10, correct: (state.score || 0) / 10, mistakes: {} };
+  if (state.jump) {
+    const climb = progress.climb || { height: 0, peak: 0 };
+    climb.peak = Math.max(climb.peak, state.peak || 0);
+    if (climb.position) climb.position.peak = climb.peak;
+    progress.climb = climb;
+  }
+  play({ ...progress, ...state }, questions);
 }
 $('join').onsubmit = async (e) => {
   e.preventDefault();

@@ -79,38 +79,52 @@ export async function createRecovery({ scope, localKey, trial = false }) {
   }
   async function remember(room, now) {
     const current = ++version;
-    const { code, num, token, correct, answered, mistakes, finished, joined, climb } = room;
+    const { code, num, token, correct, answered, mistakes, finished, joined, climb, round, generation } = room;
     const until = Date.now() + Math.max(0, (room.end ? room.end + 900000 : joined + 1800000) - now);
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const plain = JSON.stringify({ code, num, token, correct, answered, mistakes, finished, joined, climb });
+    const plain = JSON.stringify({ code, num, token, correct, answered, mistakes, finished, joined, climb, round, generation });
     const data = await crypto.subtle.encrypt(algorithm(iv, until), secret, encoder.encode(plain));
     if (version !== current) return;
-    const envelope = JSON.stringify({ scope, until, iv: base64(iv), data: base64(data) });
+    // An old tab may still be draining its last async write after a transfer.
+    const previous = read('localStorage', key(room));
+    if (previous?.round === round && previous?.generation > generation) return;
+    const envelope = JSON.stringify({ scope, until, iv: base64(iv), data: base64(data), round, generation });
     safe(() => sessionStorage.setItem(tabKey, envelope));
     safe(() => localStorage.setItem(key(room), envelope));
   }
-  function forget(room) {
+  function detach() {
     version++;
-    safe(() => localStorage.removeItem(key(room)));
     safe(() => sessionStorage.removeItem(tabKey));
   }
-  return { remember, checkpoint, forget, seatLock: (room, open) => seatLock(key(room), open) };
-}
-// Hold the seat only while this tab is playing. Closing or reloading releases the lock.
-function seatLock(name, open) {
-  if (!navigator.locks) return open(() => {});
-  return new Promise((resolve, reject) => {
-    navigator.locks
-      .request(name, { ifAvailable: true }, async (lock) => {
-        if (!lock) throw Object.assign(new Error(), { status: 423 });
-        let release;
-        const held = new Promise((done) => {
-          release = done;
-        });
-        await open(release);
-        resolve();
-        await held;
-      })
-      .catch(reject);
+  function forget(room) {
+    detach();
+    const current = read('localStorage', key(room));
+    if (current?.round === room.round && !(current?.generation > room.generation))
+      safe(() => localStorage.removeItem(key(room)));
+  }
+
+  // The room retains a sealed checkpoint, never the answers or seat token.
+  const context = (iv, room) => ({
+    name: 'AES-GCM', iv,
+    additionalData: encoder.encode(JSON.stringify([scope, room.round, room.num, 'progress'])),
   });
+  async function seal(room, position) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const state = [room.answered, room.correct, room.mistakes, position];
+    const cipher = await crypto.subtle.encrypt(context(iv, room), secret, encoder.encode(JSON.stringify(state)));
+    return base64(new Uint8Array([...iv, ...new Uint8Array(cipher)]));
+  }
+  async function restore(room) {
+    if (!room.resume) return null;
+    try {
+      const data = bytes(room.resume);
+      const plain = await crypto.subtle.decrypt(context(data.slice(0, 12), room), secret, data.slice(12));
+      const [answered, correct, mistakes, position] = JSON.parse(new TextDecoder().decode(plain));
+      const climb = position && { position, peak: position.peak, height: position.height };
+      return { answered, correct, mistakes, climb };
+    } catch {
+      return null;
+    }
+  }
+  return { remember, checkpoint, forget, detach, seal, restore };
 }

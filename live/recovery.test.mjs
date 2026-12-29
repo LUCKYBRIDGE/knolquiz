@@ -84,3 +84,26 @@ test('class sorting distinguishes unique students, mistakes and rates. Own repor
   assert.match(mistakesTable([]), /푼 문항이 없/);
   assert.match(mistakesTable([[1, 1, 0]]), /모두 맞/);
 });
+
+test('sealed progress is scoped by account, room and seat, stale saves cannot overwrite a transfer', async t => {
+  globalThis.window = globalThis;
+  globalThis.localStorage = storage();
+  globalThis.sessionStorage = storage();
+  t.after(() => {delete globalThis.window;delete globalThis.localStorage;delete globalThis.sessionStorage;});
+  const owner = {scope:'b'.repeat(64),localKey:'c'.repeat(64)};
+  const first = await createRecovery(owner), second = await createRecovery(owner);
+  const room = {code:'001234',round:'round1',generation:1,num:3,answered:12,correct:10,mistakes:{1:2},end:50000};
+  const position = {x:123,y:34567,height:34,peak:234,gauge:45};
+  const resume = await first.seal(room,position);
+  const restored = await second.restore({...room,resume});
+  assert.deepEqual(restored.climb.position,position);
+  assert.deepEqual(restored.mistakes,room.mistakes);
+  assert.equal(await second.restore({...room,resume,num:4}),null);
+  assert.equal(await second.restore({...room,resume,round:'round2'}),null);
+  const other = await createRecovery({...owner,scope:'d'.repeat(64)});
+  assert.equal(await other.restore({...room,resume}),null);
+  await second.remember({...room,generation:2,answered:13},30000);
+  await first.remember(room,30000);
+  first.forget(room);
+  assert.equal((await second.checkpoint(room)).answered,13);
+});
