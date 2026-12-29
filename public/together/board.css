@@ -325,3 +325,25 @@ main:has(.climbing) {
     font-size: .88em;
   }
 }
+#courseField[hidden] { display: none; }
+.climb-question {
+  width: min(800px, 95vw);
+  max-height: 95dvh;
+  padding: clamp(12px, 2vw, 24px);
+  border: none;
+  border-radius: 20px;
+  color: #173755;
+}
+.climb-question::backdrop { background: #10283bbd; }
+.climb-question #prompt { margin-top: 10px; }
+.climb-question #feedback { font-weight: 800; }
+@media (min-width: 640px) {
+  .climb-question[open]:has(#figure img) {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 10px;
+    align-items: center;
+  }
+  .climb-question :is(.row,#prompt,#feedback) { grid-column: 1 / -1; }
+  #stage .climb-question #figure img { max-height: 44vh; }
+}

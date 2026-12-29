@@ -133,10 +133,10 @@ async function monitor(action) {
     }
     if (!r.start)
       $('room').innerHTML =
-        `<div class="row"><div><small>${teacher.key ? r.classId + '반' : '우리 반'} · ${names[r.bank]}</small><h1>참여 코드</h1><code>${r.code}</code></div><img alt="학생 참여 QR 코드" src="${teacher.qr}"></div>`;
+        `<div class="row"><div><small>${teacher.key ? r.classId + '반' : '우리 반'} · ${r.course ? '한산 · ' : ''}${names[r.bank]}</small><h1>참여 코드</h1><code>${r.code}</code></div><img alt="학생 참여 QR 코드" src="${teacher.qr}"></div>`;
     else
       $('room').innerHTML =
-        `<small>${teacher.key ? r.classId + '반' : '우리 반'} · ${names[r.bank]} · ${r.code}</small><h1>${r.now >= r.end ? '최종 결과' : r.now < r.start ? '잠시 후 시작' : '남은 시간 ' + clock(r.end - r.now)}</h1>`;
+        `<small>${teacher.key ? r.classId + '반' : '우리 반'} · ${r.course ? '한산 · ' : ''}${names[r.bank]} · ${r.code}</small><h1>${r.now >= r.end ? '최종 결과' : r.now < r.start ? '잠시 후 시작' : '남은 시간 ' + clock(r.end - r.now)}</h1>`;
     if (r.start && r.now < r.end) {
       $('room').insertAdjacentHTML(
         'beforeend',
@@ -417,6 +417,7 @@ $('setup').onsubmit = async (e) => {
               ...teacher,
               bank: f.get('bank'),
               jump: f.get('game') === 'jump',
+              course: f.get('game') === 'jump' && f.get('course') || undefined,
               size: +f.get('size'),
               minutes: +f.get('minutes'),
             });
@@ -617,11 +618,12 @@ function play(room, questions, release) {
     forget();
     $('sync').textContent = '제출하지 못했습니다. 이 화면을 선생님께 보여 주세요.';
   }
-  function question() {
+  function question(dialog, onAnswer) {
     if (done) return;
     const q = engine.nextQuestion();
     if (!q) return finish();
-    stage.innerHTML = `<div class="row"><strong>${room.answered + 1} / ${room.size}</strong><b id="time"></b><strong>${score()}점</strong></div>
+    const host = dialog || stage;
+    host.innerHTML = `<div class="row"><strong>${room.answered + 1} / ${room.size}</strong>${dialog ? '' : '<b id="time"></b>'}<strong>${score()}점</strong></div>
       <h2 id="prompt"></h2><div id="figure"></div><div class="choices" id="choices"></div><p role="status" id="feedback"></p>`;
     $('prompt').textContent = q.prompt;
     if (q.question && q.type !== 'validity') {
@@ -638,7 +640,14 @@ function play(room, questions, release) {
       for (const b of $('choices').querySelectorAll('button,input')) b.disabled = true;
       button.classList.add(result.correct ? 'good' : 'bad');
       $('feedback').textContent = result.correct ? '정답이에요! +10점' : '아쉬워요. 다음 문제에 도전해요.';
-      if (room.answered === room.size) finish();
+      if (dialog) {
+        onAnswer(result.correct);
+        setTimeout(() => {
+          dialog.close();
+          dialog.remove();
+          $('climb')?.focus();
+        }, 1100);
+      } else if (room.answered === room.size) finish();
       else setTimeout(question, 750);
     };
 
@@ -688,6 +697,18 @@ function play(room, questions, release) {
       if (room.jump) {
         $('game').classList.add('climbing');
         stopClimb = startClimb(stage, room, engine, record, persist);
+        if (room.course === 'hansan-v2') {
+          window.knolQuizClimb.ask = (onAnswer) => {
+            if (done || room.answered >= room.size || stage.querySelector('dialog')) return;
+            const dialog = document.createElement('dialog');
+            dialog.className = 'climb-question';
+            dialog.setAttribute('aria-label', '점프맵 퀴즈');
+            dialog.oncancel = (event) => event.preventDefault();
+            stage.append(dialog);
+            question(dialog, onAnswer);
+            dialog.showModal();
+          };
+        }
       } else question();
       setTimeout(send, (room.jump ? 3000 : 8000) + Math.random() * 2000);
     }
@@ -796,6 +817,14 @@ async function verify() {
     $('teacher').open = role === 'teacher';
     if (role === 'teacher') {
       if (new URLSearchParams(location.search).get('game') === 'jump') $('setup').elements.game.value = 'jump';
+      const { game, course, bank } = $('setup').elements;
+      const syncCourse = () => { $('courseField').hidden = game.value !== 'jump'; };
+      game.onchange = syncCourse;
+      syncCourse();
+      course.onchange = () => {
+        const average = 'average-chance-100.json';
+        if (course.value === 'hansan-v2' && user.banks.includes(average)) bank.value = average;
+      };
       const localFields = $('localTeacherFields');
       if (user.requiresKey) localFields.replaceWith(localFields.content.cloneNode(true));
       else localFields.remove();
@@ -805,11 +834,12 @@ async function verify() {
       }
     } else {
       $('join').elements.code.value = qr || '';
-      $('join').elements.num.value = num;
-      const saved = await recovery.checkpoint(qr ? { code: qr, num } : undefined);
-      if (saved && saved.num === num) {
+      $('mySeat').textContent = num + '번으로 참여합니다.';
+      const saved = qr ? null : await recovery.checkpoint();
+      if (qr || (saved && saved.num === num)) {
         try {
-          await enter({ code: saved.code, num }, true);
+          $('loginStatus').textContent = '수업에 참여하고 있어요…';
+          await enter({ code: qr || saved.code, num }, !qr);
           if (!$('game').hidden) return;
         } catch (error) {
           warn(error);
