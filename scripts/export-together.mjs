@@ -27,6 +27,8 @@ for (const name of [
   'index.html',
   'style.css',
   'board.css',
+  'drawing.css',
+  'drawing.js',
 ])
   copy('together/' + name, name);
 for (const name of ['app.js', 'climb.js'])

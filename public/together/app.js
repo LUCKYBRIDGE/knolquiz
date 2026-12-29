@@ -1,3 +1,4 @@
+import { mountDrawing } from './drawing.js';
 import { rank, standings, ceremony } from './standings.js';
 import { startClimb } from './climb.js';
 if (['knolquiz.pages.dev', 'luckybridge.github.io'].includes(location.hostname))
@@ -751,6 +752,7 @@ function play(room, questions) {
     if ($('time')) $('time').textContent = clock(room.end - now());
   }
   stage.innerHTML = `<small>${names[room.bank]} · ${room.size}문항</small><h1>${num}번 준비 완료!</h1><p>선생님이 시작하기를 기다리고 있어요.</p>`;
+  if (!room.start) mountDrawing(stage);
   const timer = setInterval(tick, 200);
   window.addEventListener(
     'pagehide',

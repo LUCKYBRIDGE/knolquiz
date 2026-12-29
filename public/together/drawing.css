@@ -1,0 +1,54 @@
+#game:has(.drawing) { padding: clamp(12px, 2vw, 24px); }
+#stage:has(.drawing) h1 { margin: 2px 0; font-size: clamp(20px, 3vw, 28px); }
+#stage:has(.drawing) > p { margin: 0 0 14px; font-size: 15px; }
+.drawing {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 16px;
+  border-radius: 20px;
+  background: #e7f6f3;
+  padding: 14px;
+}
+.draw-pad {
+  display: block;
+  width: min(100%, max(205px, 100dvh - 300px));
+  aspect-ratio: 1;
+  margin: auto;
+  border-radius: 16px;
+  background: radial-gradient(#d5e0ed 1px, transparent 1.5px) 0 0 / 18px 18px, white;
+  box-shadow: 0 2px 7px #11395516;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.draw-pad polygon, .draw-pad polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.draw-ink { stroke: #165eb3; stroke-width: 5; }
+.draw-guide { stroke: #cf5708; stroke-width: 3; stroke-dasharray: 6 7; }
+.draw-pad circle { fill: #f58e1d; }
+.draw-controls h2 { margin: 0 0 10px; font-size: clamp(18px, 2.8vw, 24px); }
+.draw-shapes { display: flex; gap: 6px; }
+.draw-shapes button, .draw-again { margin: 0; padding: 8px 2px; font-size: 15px; }
+.draw-shapes button { background: white; color: #16446b; border: 2px solid transparent; }
+.draw-shapes button[aria-pressed=true] { border-color: #00776c; background: #00776c; color: white; }
+.draw-shapes svg { display: block; margin: auto; width: 27px; fill: none; stroke: currentColor; stroke-width: .18; }
+.draw-result { color: #006658; font-size: clamp(18px, 3vw, 24px); font-weight: 900; margin-top: 14px; }
+.draw-hint { font-size: 14px; margin: 2px 0 12px; }
+.draw-again { width: auto; padding: 8px 16px; color: #123f68; background: white; }
+@media (max-width: 640px) and (orientation: portrait) {
+  .drawing { grid-template-columns: 1fr; gap: 10px; padding: 10px; }
+  .draw-pad { width: min(100%, max(215px, 100dvh - 407px)); }
+  .draw-shapes svg { display: inline-block; vertical-align: middle; margin-right: 3px; width: 19px; }
+  .draw-shapes button { font-size: 14px; }
+  .draw-result { margin-top: 6px; }
+  .draw-hint { margin-bottom: 6px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .drawing { grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
+  .draw-pad { width: min(100%, max(175px, 100dvh - 155px)); }
+  .draw-shapes svg { display: none; }
+  .draw-result { margin-top: 4px; }
+  .draw-hint { margin: 2px auto; }
+  main:has(.drawing), body:has(.drawing) header { padding: 4px 10px; }
+  .draw-controls h2 { margin-bottom: 5px; }
+}
