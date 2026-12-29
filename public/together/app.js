@@ -118,7 +118,8 @@ async function monitor(action) {
   const current = code;
   const attempt = ++revision;
   try {
-    const r = await api(action, {
+    const r = await api(action === 'extend' ? 'start' : action, {
+      ...(action === 'extend' ? { extendFrom: roomEnd } : {}),
       key: teacher.key,
       code,
       seen: Number($('breakdown').dataset.count) || undefined,
@@ -156,6 +157,7 @@ async function monitor(action) {
     $('start').hidden = !!r.start;
     $('start').disabled = !r.players.length;
     $('stop').hidden = !r.start || ended || r.now < r.start;
+    $('extend').hidden = $('stop').hidden;
     $('back').hidden = !!r.start && !ended;
     const live = !!r.start && !ended;
     const results = rank(r.players, r.jump, true);
@@ -170,11 +172,12 @@ async function monitor(action) {
       if (!modal.open) modal.showModal();
     };
     $('award').onclick = present;
+    $('board').classList.toggle('live-map', live && r.jump);
     $('standings').innerHTML = live ? standings(r) : '';
     const sum = (key) => done.reduce((s, p) => s + p[key], 0);
     $('roster').innerHTML =
       `<h2>${r.players.length}명 참여 · ${done.length}명 제출</h2>
-      <p>${r.size}문항 · ${r.minutes}분 · ${ended ? '제출된 결과 기준' : '점수는 약 10초마다 반영됩니다.'}</p>` +
+      <p>${r.size}문항 · ${r.minutes}분 · ${ended ? '제출된 결과 기준' : r.jump ? '높이·점수 약 5초 간격' : '점수는 약 10초마다 반영됩니다.'}</p>` +
       (done.length
         ? tiles(
             '평균 점수',
@@ -266,8 +269,16 @@ for (const action of ['invite', 'withdraw']) {
   };
 }
 $('start').onclick = () => monitor('start');
+$('extend').onclick = async () => {
+  $('extend').disabled = true;
+  try {
+    await monitor('extend');
+  } finally {
+    $('extend').disabled = false;
+  }
+};
 $('stop').onclick = () => {
-  if (confirm('지금까지 푼 결과로 마칠까요?')) monitor('stop');
+  if (confirm('반 전체의 실시간 플레이를 종료하고 지금까지의 결과를 제출할까요?')) monitor('stop');
 };
 $('back').onclick = $('return').onclick = () => {
   clearTimeout(poll);
@@ -469,6 +480,21 @@ function play(room, questions, release) {
     recovery.forget(room);
     release();
   };
+  $('leaveGame').hidden = false;
+  $('leaveGame').onclick = async () => {
+    if (done) return;
+    if (!confirm('내 화면에서 나갈까요? 반 전체 경기는 계속됩니다. 종료 전에 다시 참여해야 결과를 제출할 수 있어요.')) {
+      if (room.jump) $('climb')?.focus();
+      else $('leaveGame').blur();
+      return;
+    }
+    done = true;
+    clearInterval(timer);
+    stopClimb?.();
+    await persist();
+    release();
+    location.replace('../');
+  };
   const score = () => room.correct * 10;
   let stopClimb;
   const heights = () => (room.jump ? { height: room.climb?.height || 0, peak: room.climb?.peak || 0 } : {});
@@ -490,10 +516,13 @@ function play(room, questions, release) {
   });
   function update(state) {
     if (done) return;
+    // An earlier score response can arrive after the instructor changed the timer.
+    if ((state.clockVersion || 0) < (room.clockVersion || 0)) return;
+    room.clockVersion = state.clockVersion || 0;
     offset = state.now - Date.now();
     if (!room.start && state.start) room.start = state.start;
     if (state.end && room.end !== state.end) {
-      room.end = Math.min(room.end || Infinity, state.end);
+      room.end = state.end;
       persist();
     }
     room.now = state.now;
@@ -522,12 +551,17 @@ function play(room, questions, release) {
   }
   async function send() {
     if (done) return;
+    const pos = room.jump && !document.hidden && window.knolQuizClimb?.sample?.();
     const payload = { score: score(), ...heights() };
+    if (pos) Object.assign(payload, { x: Math.round(pos.x), y: Math.round(pos.y) });
     const value = JSON.stringify(payload);
-    if (playing && sent !== value && !scoring) {
+    if (playing && (pos || sent !== value) && !scoring) {
       scoring = true;
       try {
-        update(await api('score', { ...auth, ...payload }));
+        const state = await api('score', { ...auth, ...payload });
+        if (done) return;
+        update(state);
+        if (pos) window.knolQuizClimb?.showPeers?.(state.peers);
         sent = value;
       } catch {
         if (!done) $('sync').textContent = '점수를 다음 갱신 때 다시 보냅니다.';
@@ -535,10 +569,11 @@ function play(room, questions, release) {
         scoring = false;
       }
     }
-    if (!done) setTimeout(send, 10000);
+    if (!done) setTimeout(send, room.jump ? 5000 : 10000);
   }
   async function finish() {
     if (done || locked) return;
+    $('leaveGame').hidden = true;
     done = true;
     clearInterval(timer);
     stopClimb?.();
@@ -652,7 +687,7 @@ function play(room, questions, release) {
         $('game').classList.add('climbing');
         stopClimb = startClimb(stage, room, engine, record, persist);
       } else question();
-      setTimeout(send, 8000 + Math.random() * 2000);
+      setTimeout(send, (room.jump ? 3000 : 8000) + Math.random() * 2000);
     }
     if ($('time')) $('time').textContent = clock(room.end - now());
   }
@@ -758,6 +793,7 @@ async function verify() {
     $('teacher').hidden = role !== 'teacher';
     $('teacher').open = role === 'teacher';
     if (role === 'teacher') {
+      if (new URLSearchParams(location.search).get('game') === 'jump') $('setup').elements.game.value = 'jump';
       $('keyField').hidden = !user.requiresKey;
       $('setup').elements.key.required = user.requiresKey;
       for (const [file, label] of Object.entries(names)) {

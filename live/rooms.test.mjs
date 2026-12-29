@@ -334,3 +334,48 @@ test('the latest invitation replaces its predecessor, expires and never writes a
   assert.deepEqual(await watch(), { invitation: null });
   assert.equal(count(), 0);
 });
+
+test('jump positions stay in the active room, exclude self, expire and never reach results', async (t) => {
+  const { call, teacher, advance, count } = setup(t);
+  const { code } = await call('create', { ...teacher, bank: 'a', size: 10, minutes: 5, jump: true });
+  const join = async (num) => ({
+    code, num, token: (await call('join', { code, num })).token,
+    score: 10, height: 5, peak: 20, x: 400, y: 11900,
+  });
+  const one = await join(1), two = await join(4);
+  const host = { key: teacher.key, code };
+  await call('start', host);
+  advance(4000);
+  await assert.rejects(call('score', { ...one, token: two.token }), { status: 403 });
+  assert.equal((await call('score', one)).peers, '');
+  const peers = async () => Buffer.from((await call('score', two)).peers, 'base64');
+  assert.deepEqual([...await peers()], [1, 1, 144, 46, 124]);
+  assert.ok((await call('board', host)).players.every(p => !('point' in p)));
+  advance(15001);
+  for (const x of [-2, 4001, 0.2, '7', null]) await call('score', { ...one, x });
+  assert.equal((await peers()).length, 0);
+  assert.equal(count(), 0);
+  await call('stop', host);
+  assert.equal((await call('score', one)).peers, undefined);
+});
+
+test('only the host can extend an active timer once per observed end, then stop', async t => {
+  const { call, create, teacher, advance } = setup(t);
+  const { code } = await create();
+  const host = { code, key: teacher.key };
+  const { token } = await call('join', { code, num: 1 });
+  const seat = { code, num: 1, token };
+  const { end } = await call('start', host);
+  const extend = { ...host, extendFrom: end };
+  advance(4000);
+  await assert.rejects(call('start', { ...seat, extendFrom: end }), { status: 403 });
+  const waiting = call('wait', { ...seat, end });
+  const changed = await call('start', extend);
+  assert.equal(changed.end, end + 60000);
+  assert.equal((await waiting).end, changed.end);
+  assert.equal((await call('start', extend)).end, changed.end);
+  assert.equal((await call('state', seat)).end, changed.end);
+  const stopped = await call('stop', host);
+  assert.ok(stopped.end < end && stopped.clockVersion > changed.clockVersion);
+  await assert.rejects(call('start', extend), { status: 409 });
+});

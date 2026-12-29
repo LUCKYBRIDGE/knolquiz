@@ -2252,7 +2252,7 @@
       if (!controls) return;
       controls.classList.toggle('is-edit', !!controlsLayoutState.editMode);
       if (controls._editToggle) {
-        controls._editToggle.textContent = controlsLayoutState.editMode ? '조작 편집 완료' : '조작 편집';
+        controls._editToggle.textContent = controlsLayoutState.editMode ? '편집 완료' : '버튼 위치 조정';
         controls._editToggle.classList.toggle('is-active', !!controlsLayoutState.editMode);
       }
       const layoutOptions = buildVirtualControlsLayoutOptions(controls);
@@ -2583,7 +2583,7 @@
       const editToggle = document.createElement('button');
       editToggle.type = 'button';
       editToggle.className = 'virtual-controls-config-btn';
-      editToggle.textContent = '조작 편집';
+      editToggle.textContent = '버튼 위치 조정';
       const resetBtn = document.createElement('button');
       resetBtn.type = 'button';
       resetBtn.className = 'virtual-controls-config-btn';

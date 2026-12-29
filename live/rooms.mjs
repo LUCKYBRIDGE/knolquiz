@@ -140,6 +140,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
     order: r.order,
     start: r.start,
     end: r.end,
+    clockVersion: r.clockVersion || 0,
     now: now(),
   });
   const board = (r, seen) => {
@@ -256,6 +257,18 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
         invitations.publish(r);
       }
       if (action === 'withdraw') invitations.close(r);
+      // Reuse the teacher start route. A repeated request with an old deadline is a no-op.
+      if (action === 'start' && b.extendFrom !== undefined) {
+        requireThat(r.start && time >= r.start && time < r.end && Number.isSafeInteger(b.extendFrom), 409);
+        if (r.end === b.extendFrom) {
+          requireThat(r.end + minute < r.expires, 409);
+          r.minutes++;
+          r.end += minute;
+          r.clockVersion = (r.clockVersion || 0) + 1;
+          wake(r);
+        }
+        return board(r);
+      }
       if (action === 'start' && !r.start) {
         requireThat(r.players.size > 0, 409);
         r.start = time + 4000;
@@ -266,6 +279,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
       }
       if (action === 'stop') {
         requireThat(r.start && time >= r.start, 409);
+        if (time < r.end) r.clockVersion = (r.clockVersion || 0) + 1;
         r.end = Math.min(time, r.end);
         invitations.close(r);
         wake(r);
@@ -330,6 +344,10 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
       requireThat(r.start && time >= r.start && valid(b.score, r.size * 10) && b.score % 10 === 0);
       if (time < r.end && !p.saving && p.answered === undefined) {
         recordHeight();
+        // Optional for older clients. Room-local insertion order is stable until expiry.
+        if (r.jump && valid(b.x, 4000) && valid(b.y, 12000)) {
+          p.point = { x: b.x, y: b.y, at: time };
+        }
         p.score = Math.max(p.score, b.score);
       }
     } else if (action === 'finish') {
@@ -352,7 +370,22 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
         wake(r);
       }
     } else requireThat(['wait', 'state'].includes(action));
-    return { now: now(), start: r.start, end: r.end };
+    const response = { now: now(), start: r.start, end: r.end };
+    if (r.clockVersion) response.clockVersion = r.clockVersion;
+    if (action === 'score' && r.jump && time < r.end && p.point && p.answered === undefined) {
+      // 1 byte for the temporary slot, 2 bytes per axis. Never send account IDs.
+      const packed = Buffer.alloc(5 * (r.players.size - 1));
+      let offset = 0, slot = 0;
+      for (const peer of r.players.values()) {
+        slot++;
+        if (peer === p || !peer.point || peer.answered !== undefined || time - peer.point.at > 15000) continue;
+        packed[offset++] = slot;
+        offset = packed.writeUInt16BE(peer.point.x, offset);
+        offset = packed.writeUInt16BE(peer.point.y, offset);
+      }
+      response.peers = packed.subarray(0, offset).toString('base64');
+    }
+    return response;
   }
   return {
     request,

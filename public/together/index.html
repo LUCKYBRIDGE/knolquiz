@@ -5,7 +5,7 @@
   <meta name="together-api-origin" content="" />
   <title>함께 플레이 · 놀퀴즈</title>
   <link rel="stylesheet" href="./style.css" /><link rel="stylesheet" href="./board.css" />
-  <header><a href="../">← 놀퀴즈</a><strong>함께 플레이</strong></header>
+  <header><a href="../">← 놀퀴즈</a><strong>함께 플레이</strong><button id="leaveGame" hidden>나가기</button></header>
   <p id="checking" hidden role="status" style="visibility: visible; text-align: center">
     연결되면 로그인 계정을 다시 확인해요.
   </p>
@@ -75,7 +75,7 @@
             모두 같은 문제를 풀어요. 한 문제당 10점입니다. 점프맵에서는 퀴즈로 점프 게이지를 채우고, 시간 안에
             가장 높이 올라가세요.
           </p>
-          <button value="create">방 만들기</button
+          <button value="create">실시간 방 만들기</button
           ><button class="light" value="history">학습 기록 보기</button>
           <details>
             <summary>기존 방 다시 열기</summary>
@@ -89,7 +89,7 @@
       <aside id="station">
         <div id="room"></div>
         <div class="pair">
-          <button id="start">함께 시작하기</button><button id="stop" class="light">지금 종료</button>
+          <button id="start">실시간 플레이 실행</button><button id="extend" hidden>시간 +1분</button><button id="stop" class="light">실시간 플레이 종료</button>
         </div>
         <div id="invitations" hidden>
           <button class="light" id="invite">학생 초대 열기</button>
