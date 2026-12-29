@@ -379,3 +379,30 @@ test('only the host can extend an active timer once per observed end, then stop'
   assert.ok(stopped.end < end && stopped.clockVersion > changed.clockVersion);
   await assert.rejects(call('start', extend), { status: 409 });
 });
+
+test('Hansan course follows the room, including recovery, high scores and peer coordinates', async t => {
+  const { call, teacher, advance } = setup(t);
+  const params = { ...teacher, bank: 'a', size: 5, minutes: 5, jump: true, course: 'hansan-v2' };
+  await assert.rejects(call('create', { ...params, jump: false }));
+  await assert.rejects(call('create', { ...params, course: 'unknown' }));
+  const { code } = await call('create', params);
+  const join = async num => {
+    const seat = { num, code };
+    assert.equal((await call('preview', seat)).course, params.course);
+    const room = await call('join', seat);
+    assert.equal(room.course, params.course);
+    return { ...seat, token: room.token, score: 10, height: 8000, peak: 12000, x: 200, y: 28000 };
+  };
+  const a = await join(1), b = await join(2);
+  const host = { key: teacher.key, code };
+  await call('start', host);
+  advance(4000);
+  assert.equal((await call('state', a)).course, params.course);
+  await call('score', a);
+  const points = Buffer.from((await call('score', b)).peers, 'base64');
+  assert.equal(points.readUInt16BE(3), a.y);
+  await assert.rejects(call('score', { ...a, peak: 36001 }));
+  await call('stop', host);
+  await call('finish', { ...a, answered: 1, correct: 1, misses: '0' });
+  assert.equal((await call('board', host)).players[0].peak, a.peak);
+});

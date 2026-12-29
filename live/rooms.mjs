@@ -136,6 +136,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
     code: r.code,
     bank: r.bank,
     jump: r.jump,
+    course: r.course,
     size: r.size,
     order: r.order,
     start: r.start,
@@ -218,6 +219,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
           }
           return { now: time, rows: entry.rows };
         }
+        requireThat(b.course === undefined || (b.jump === true && b.course === 'hansan-v2'));
         const types = banks.get(b.bank);
         const count = types?.length;
         requireThat(count && [5, 10, 20, 30].includes(b.size) && [3, 5, 10, 15].includes(b.minutes));
@@ -237,6 +239,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
           classId: b.classId,
           bank: b.bank,
           jump: b.jump === true,
+          course: b.course,
           size: b.size,
           minutes: b.minutes,
           order,
@@ -319,7 +322,8 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
     p.last = time;
     const recordHeight = () => {
       if (!r.jump) return;
-      requireThat(valid(b.height, 6000) && valid(b.peak, 6000) && b.peak >= b.height);
+      const limit = r.course === 'hansan-v2' ? 36000 : 6000;
+      requireThat(valid(b.height, limit) && valid(b.peak, limit) && b.peak >= b.height);
       p.height = b.height;
       p.peak = Math.max(p.peak, b.peak);
     };
@@ -345,7 +349,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
       if (time < r.end && !p.saving && p.answered === undefined) {
         recordHeight();
         // Optional for older clients. Room-local insertion order is stable until expiry.
-        if (r.jump && valid(b.x, 4000) && valid(b.y, 12000)) {
+        if (r.jump && valid(b.x, 4000) && valid(b.y, r.course === 'hansan-v2' ? 36000 : 12000)) {
           p.point = { x: b.x, y: b.y, at: time };
         }
         p.score = Math.max(p.score, b.score);

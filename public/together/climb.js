@@ -2,7 +2,12 @@
 export function startClimb(stage, room, engine, record, persist) {
   let current;
   const climb = (room.climb ??= { height: 0, peak: 0 });
+  const native = room.course === 'hansan-v2';
   const bridge = {
+    course: room.course,
+    seat: room.num,
+    correct: room.correct,
+    answered: room.answered,
     setup: { players: 1, gameMode: 'jumpmap', playerNames: [room.num + '번'], characterId: 'sejong' },
     engine: {
       nextQuestion() {
@@ -24,11 +29,23 @@ export function startClimb(stage, room, engine, record, persist) {
   };
   window.knolQuizClimb = bridge;
   stage.innerHTML =
-    '<div class="row"><b id="climbScore"></b><strong id="time"></strong><b id="peak"></b></div><iframe id="climb" title="함께 플레이 점프맵" src="../jumpmap-runtime/legacy/compat/runtime-owned/index.html?launchMode=play&autoStartTest=1&fromLauncher=1&together=1"></iframe>';
+    '<div class="row"><b id="climbScore"></b><strong id="time"></strong><b id="peak"></b></div><iframe id="climb" title="함께 플레이 점프맵" src="' +
+    (native ? '/knol-jump/#live-hansan' : '../jumpmap-runtime/legacy/compat/runtime-owned/index.html?launchMode=play&autoStartTest=1&fromLauncher=1&together=1') + '"></iframe>';
   const frame = stage.querySelector('iframe');
   let expiry;
   bridge.showPeers = (encoded) => {
     clearTimeout(expiry);
+    if (native) {
+      bridge.points = [];
+      if (typeof encoded !== 'string' || encoded.length > 396) return;
+      const bytes = atob(encoded);
+      for (let i = 0; i + 4 < bytes.length; i += 5) {
+        bridge.points.push([bytes.charCodeAt(i+1)*256 + bytes.charCodeAt(i+2),
+          bytes.charCodeAt(i+3)*256 + bytes.charCodeAt(i+4)]);
+      }
+      expiry = setTimeout(() => { bridge.points = []; }, 15000);
+      return;
+    }
     drawPeers(frame, bridge.sample?.(), encoded);
     if (encoded) expiry = setTimeout(() => frame.contentDocument?.getElementById('climbers')?.remove(), 15000);
   };
