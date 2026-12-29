@@ -34,52 +34,6 @@ main:has(#board:not([hidden])) {
   flex-direction: column;
   gap: 0;
 }
-#standings {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 6px 18px;
-}
-.runner {
-  background: #f3f7fc;
-  border-radius: 14px;
-  display: grid;
-  grid-template-columns: 52px 46px 1fr auto;
-  gap: 0 6px;
-  padding: 9px 10px;
-  align-items: center;
-  font-variant-numeric: tabular-nums;
-}
-.runner b {
-  grid-row: span 2;
-  font-size: 20px;
-  text-align: center;
-}
-.runner strong {
-  font-size: 20px;
-}
-.runner span {
-  font-weight: 800;
-}
-.runner small {
-  grid-column: 2/-1;
-  text-align: right;
-}
-.runner[data-first] {
-  background: #fff1b9;
-  color: #653606;
-}
-.track {
-  background: #cddff2;
-  border-radius: 12px;
-  overflow: hidden;
-  height: 10px;
-}
-.track i {
-  display: block;
-  background: linear-gradient(90deg, #207ed4, #00b5b2);
-  height: 100%;
-  transition: width 0.6s;
-}
 #award {
   background: #ffda62;
   color: #463407;
@@ -249,81 +203,246 @@ main:has(.climbing) {
   border-color: #ac3039;
 }
 
-/* Eight rows of three on a classroom display. Keep the ordinary mobile flow. */
+/* The same cells show the best height on a climb and the score in a quiz. */
+#board.live-board {
+  --navy: #132c50;
+  --ink: #102a49;
+  --sea: #087b79;
+  background: var(--navy);
+  padding: 12px;
+  gap: 14px;
+  grid-template-columns: clamp(224px, 20vw, 340px) minmax(0, 1fr);
+}
+.live-board #station {
+  background: #f6faff;
+  padding: 10px;
+  border-radius: 16px;
+  color: var(--ink);
+}
+.live-board #room > small { display: block; color: #28557c; }
+.live-board #station h1 {
+  color: var(--ink);
+  font-size: clamp(32px, 5.4vh, 64px);
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  margin: 6px auto 9px;
+}
+.live-board #station h1 span {
+  display: inline-block;
+  font-size: clamp(14px, 1.25vw, 20px);
+  vertical-align: middle;
+}
+.live-board #room .row {
+  gap: 4px;
+  border-radius: 14px;
+  background: #e1edfc;
+  padding: 6px;
+}
+.live-board #room .row small { font-size: 14px; color: #245480; }
+.live-board #room code { display: block; font-size: clamp(27px, 4.7vh, 48px); line-height: 1.12; }
+.live-board #station img { width: min(100%, 29vh); border-radius: 10px; }
+.live-board #station .pair:has(#extend:not([hidden])) { flex-direction: row; gap: 5px; }
+.live-board #station #extend { flex: 0 0 36%; }
+.live-board #station button { padding: 9px 3px; font-size: clamp(14px, 1.25vw, 18px); }
+.live-board #inviteState { margin: 6px 2px 0; font-size: 14px; line-height: 1.35; }
+.live-board #roster {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  color: white;
+  margin: 0 3px 10px;
+}
+.live-board #roster h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: clamp(21px, 2vw, 34px);
+  font-weight: 900;
+}
+.live-board #roster svg { width: 1.18em; color: #ffda58; }
+.race-count { padding: 2px 12px; border-radius: 30px; background: #294a71; font-weight: 750; }
+.race-key { margin-left: auto; font-size: clamp(14px, 1.18vw, 19px); color: #e4eeff; }
+.race-key b { color: #64f3be; }
+#standings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(295px, 100%), 1fr));
+  gap: 7px 10px;
+}
+.runner {
+  --accent: #087779;
+  --badge: #1f4066;
+  --base: #f7fbff;
+  --muted: #355574;
+  position: relative;
+  color: var(--ink);
+  background: var(--base);
+  border-radius: 13px;
+  display: grid;
+  grid-template-columns: 2.55em minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  grid-template-areas: 'rank top' 'rank bottom';
+  align-items: center;
+  gap: 2px 8px;
+  font-size: clamp(16px, 1.5vw, 26px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.08;
+  min-width: 0;
+  padding: 6px 12px 7px 7px;
+}
+.rank-mark {
+  grid-area: rank;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: 100%;
+  min-height: 2.35em;
+  border-radius: 9px;
+  background: var(--badge);
+  color: white;
+  font-size: 1.05em;
+  font-weight: 900;
+  letter-spacing: -.04em;
+}
+.rank-mark em { font-size: .63em; font-style: normal; margin-bottom: 1px; }
+.runner-top, .runner-bottom { display: flex; align-items: center; gap: .32em; white-space: nowrap; }
+.runner-top { grid-area: top; }
+.runner-bottom { grid-area: bottom; }
+.runner-name { font-size: 1.4em; font-weight: 900; letter-spacing: -.05em; }
+.runner strong { margin-left: auto; font-size: 1.29em; letter-spacing: -.035em; }
+.runner small { font-size: .9em; color: var(--muted); font-weight: 700; }
+.track { margin-right: auto; flex: 0 1 28%; min-width: 0; height: .39em; background: #18355321; border-radius: 1em; overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.runner[data-medal="1"] { --base: #ffe28a; --badge: #ffcd35; --accent: #9b5300; --muted: #694205; }
+.runner[data-medal="2"] { --base: #dceafa; --badge: #c3daf3; --accent: #355d90; --muted: #284e7d; }
+.runner[data-medal="3"] { --base: #ffdac6; --badge: #ffac72; --accent: #a6411b; --muted: #80310f; }
+.runner[data-medal] {
+  background: linear-gradient(108deg, transparent 58%, #ffffff54 58% 63%, transparent 63% 67%, #ffffff42 67% 73%, transparent 73%), var(--base);
+}
+.runner[data-medal] .rank-mark {
+  position: relative;
+  isolation: isolate;
+  align-self: center;
+  height: 2.24em;
+  min-height: 0;
+  border-radius: 50%;
+  color: #172e4a;
+  background: linear-gradient(145deg,#ffffff99,transparent 55%),var(--badge);
+  box-shadow: 0 2px 0 var(--accent), inset 0 0 0 2px #fff9, inset 0 0 0 3px #0002;
+}
+.runner[data-medal="1"] .rank-mark::after {
+  content: "";
+  position: absolute;
+  width: 1.12em;
+  height: .55em;
+  background: #ffa512;
+  top: -.34em;
+  left: .64em;
+  clip-path: polygon(0 5%, 26% 45%, 50% 0, 74% 45%, 100% 5%, 88% 100%, 12% 100%);
+  transform: rotate(-7deg);
+}
+.runner[data-medal] .rank-mark::before {
+  position: absolute;
+  content: '';
+  background: #fff;
+  width: .5em;
+  height: .5em;
+  top: 0;
+  left: .08em;
+  clip-path: polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%);
+}
+.rise {
+  flex: none;
+  color: #006346;
+  background: #bdf5dc;
+  font-size: .82em;
+  font-weight: 900;
+  border-radius: 6px;
+  padding: .22em .35em;
+  white-space: nowrap;
+}
+.runner[data-offline] small { color: #a52c19; }
+@media (prefers-reduced-motion: no-preference) {
+  .runner[data-rising] { animation: climb-up .55s ease-out; }
+  .rise { animation: celebrate-rise .64s ease-out; }
+}
+@keyframes climb-up {
+  from { transform: translateY(6px); box-shadow: 0 0 0 3px #67e9bc; }
+  to { transform: translateY(0); box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes celebrate-rise {
+  0% { transform: scale(.85); }
+  55% { transform: translateY(-3px) scale(1.14); }
+  100% { transform: none; }
+}
+.final-board #roster tr:has(.final-place[data-place="1"]) { background: #fff7d6; }
+.final-board #roster .type-link { font-weight: 850; }
+.final-place {
+  display: inline-block;
+  min-width: 3em;
+  padding: 4px 7px;
+  font-weight: 900;
+  border-radius: 8px;
+  color: #183554;
+  background: #ebf1fa;
+}
+.final-place[data-place="1"] { background: #ffdc66; }
+.final-place[data-place="2"] { background: #cfdef4; }
+.final-place[data-place="3"] { background: #ffc49c; }
+
+.team-total { display: none; }
+/* Up to 24 seats in one view on a classroom display. */
 @media (min-width: 1024px) and (min-height: 600px) {
-  body:has(#board.live-map:not([hidden])) header {
-    max-width: 1800px;
-    padding: 6px 20px;
-  }
-  main:has(#board.live-map:not([hidden])) {
-    max-width: 1800px;
-    padding: 0 12px 8px;
-  }
-  #board.live-map:not([hidden]) {
-    grid-template-columns: clamp(220px, 21vw, 350px) minmax(0, 1fr);
-    padding: 12px;
-    gap: 14px;
-  }
-  .live-map #station {
-    padding: 10px;
-  }
-  .live-map #station h1 {
-    font-size: clamp(20px, 2vw, 34px);
-    margin: 4px 0;
-  }
-  .live-map #station code {
-    font-size: clamp(25px, 4.5vh, 44px);
-  }
-  .live-map #station img {
-    width: min(100%, 28vh);
-  }
-  .live-map #station .pair:has(#extend:not([hidden])) {
-    flex-direction: row;
-    gap: 4px;
-  }
-  .live-map #station #extend { flex: 0 0 36%; }
-  .live-map #station button {
-    padding: 8px 4px;
-    font-size: clamp(14px, 1.3vw, 19px);
-  }
-  .live-map #inviteState {
-    font-size: 14px;
-    margin: 6px 0 0;
-  }
-  .live-map #roster {
+  body:has(#board.live-board:not([hidden])) header { max-width: 1880px; padding: 4px 20px; }
+  main:has(#board.live-board:not([hidden])) { max-width: 1880px; padding: 0 10px 6px; }
+  .live-board #standings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .live-board .team-total {
+    grid-column: auto / -1;
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 8px;
+    justify-content: center;
+    gap: .7em;
+    color: #c6e2ff;
+    font-size: clamp(14px, min(1.25vw, 2.3vh), 22px);
+    font-weight: 700;
+    border-radius: 13px;
+    background: #23456d;
+    line-height: 1.2;
   }
-  .live-map #roster > * {
-    margin: 0;
-    font-size: clamp(14px, 1.35vw, 22px);
+  .team-total:nth-child(3n + 2) { grid-column: 2 / -1; }
+  .team-total svg { width: 4.4em; height: 3.1em; }
+  .team-total strong { display: block; color: #fff; font-size: 1.5em; }
+
+  .live-board .runner {
+    min-height: calc((100dvh - 192px) / 8);
+    font-size: clamp(15px, min(1.53vw, 2.8vh), 28px);
   }
-  .live-map #roster h2:last-child {
-    order: -1;
-    color: #1463ac;
-    font-size: clamp(18px, 1.6vw, 28px);
+  .live-board #standings:not(:has(.runner:nth-child(13))) .runner {
+    min-height: calc((100dvh - 162px) / 6);
   }
-  .live-map #standings {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px 10px;
-  }
-  .live-map .runner {
-    column-gap: 6px;
-    font-size: clamp(16px, 1.45vw, 26px);
-    grid-template-columns: 2.4em 2.3em minmax(0, 1fr) auto;
-    min-height: calc((100dvh - 180px) / 8);
-    line-height: 1.14;
-    padding: 4px 6px;
-    row-gap: 0;
-  }
-  .live-map .runner b, .live-map .runner strong {
-    font-size: 1.08em;
-  }
-  .live-map .runner small {
-    font-size: .88em;
-  }
+}
+@media (max-width: 1180px), (max-height: 660px) {
+  .runner { gap: 1px 5px; padding: 4px 7px 5px 5px; }
+  .live-board #station img { width: min(100%, 25vh); }
+  .runner-top, .runner-bottom { gap: .22em; }
+  .runner small { font-size: .875em; }
+  .rise { font-size: .77em; padding: .2em; }
+  .runner strong { font-size: 1.23em; }
+}
+@media (max-width: 790px) {
+  .live-board #room .row { justify-content: space-evenly; }
+  .live-board #station img { width: 118px; }
+  .live-board #roster { margin: 16px 0 10px; }
+  .live-board #station h1 { font-size: 28px; }
+  .live-board #room code { font-size: clamp(23px, 8vw, 32px); }
+  .race-key { font-size: 13px; }
+}
+@media (max-width: 390px) {
+  .runner { font-size: 14px; }
+  .race-key { margin-left: 0; }
+  .live-board #roster { gap: 6px; }
 }
 #courseField[hidden] { display: none; }
 .climb-question {
