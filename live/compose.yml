@@ -9,6 +9,8 @@ services:
     environment:
       QUIZ_ORIGIN: https://knolquiz.com
       QUIZ_STORY_ORIGIN: https://story.knolquiz.com
+      # The ingress forwards Cloudflare's visitor address. It only chooses a rate bucket.
+      QUIZ_TRUST_CLIENT_IP: '1'
       QUIZ_INVITE_ORIGINS: https://art.knolquiz.com,https://discuss.knolquiz.com,https://santa.knolquiz.com,https://rollingpaper.knolquiz.com,https://manito.knolquiz.com
     volumes: [quiz-data:/data]
     read_only: true

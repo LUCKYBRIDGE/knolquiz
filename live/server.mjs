@@ -1,4 +1,5 @@
 import { createIdentity } from './identity.mjs';
+import { clientAddress, createLimits } from './limits.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import { homedir } from 'node:os';
@@ -52,8 +53,9 @@ const receivers = new Set([
       return url.origin;
     }),
 ]);
-const limits = new Map();
-setInterval(() => limits.clear(), 60000).unref();
+const trustClientIp = process.env.QUIZ_TRUST_CLIENT_IP === '1';
+const limits = createLimits();
+setInterval(limits.reset, 60000).unref();
 const server = http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Content-Type', 'application/json');
@@ -76,10 +78,14 @@ const server = http.createServer(async (req, res) => {
     const content = req.headers['content-type']?.split(';')[0];
     if (req.method !== 'POST' || (content !== 'application/json' && !(receiving && content === 'text/plain')))
       return res.writeHead(403).end('{}');
-    const ip = req.socket.remoteAddress;
-    const requests = (limits.get(ip) || 0) + 1;
-    limits.set(ip, requests);
-    if (requests > 12000 || limits.size > 10000) return res.writeHead(429).end('{}');
+    const address = clientAddress(req, trustClientIp);
+    const session = identify.session(req.headers.cookie);
+    if (
+      !limits.add('address', address) ||
+      (session && !limits.add(receiving ? 'invite' : 'play', session)) ||
+      (session && limits.blocked('rejected', address))
+    )
+      return res.writeHead(429, { 'Retry-After': '30' }).end('{}');
     let body = '';
     req.setEncoding('utf8');
     for await (const chunk of req) {
@@ -91,6 +97,7 @@ const server = http.createServer(async (req, res) => {
     if (!input || typeof input !== 'object' || Array.isArray(input)) return res.writeHead(400).end('{}');
     const mode = action === 'watch' && input.seen === '' ? 'idle-watch' : action;
     const user = await identify(req.headers.cookie, mode).catch((error) => {
+      if (session && error.status === 401) limits.add('rejected', address);
       if (action !== 'identity' && error.status === 403) error.status = 401;
       throw error;
     });

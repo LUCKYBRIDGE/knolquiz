@@ -15,13 +15,17 @@ export function createIdentity(story, { fetcher = fetch, now = Date.now } = {}) 
   const cache = new Map();
   const processKey = randomBytes(32);
   const derive = (context) => createHmac('sha256', processKey).update(context).digest('hex');
-  return async (cookie, action) => {
+  function sessionCookie(cookie) {
     const cookies = (cookie || '')
       .split(';')
       .map((c) => c.trim())
       .filter((c) => c.startsWith(cookieName + '='));
-    if (cookies.length !== 1 || cookies[0].length === cookieName.length + 1) deny(401);
-    const session = hash(cookies[0]);
+    return cookies.length === 1 && cookies[0].length > cookieName.length + 1 ? cookies[0] : null;
+  }
+  async function identify(cookie, action) {
+    const value = sessionCookie(cookie);
+    if (!value) deny(401);
+    const session = hash(value);
     const previous = cache.get(session);
     // Idle watches may only see an opaque change ID. Fetching the invitation
     // and acting on it always revalidates the current Story session.
@@ -33,7 +37,7 @@ export function createIdentity(story, { fetcher = fetch, now = Date.now } = {}) 
       // Only the isolated Docker network can resolve api:4000. Never forward other cookies.
       const endpoint = process.env.QUIZ_PRIVATE_API === '1' ? new URL(url.pathname, 'http://api:4000') : url;
       response = await fetcher(endpoint, {
-        headers: { cookie: cookies[0] },
+        headers: { cookie: value },
         redirect: 'error',
         signal: AbortSignal.timeout(4500),
       });
@@ -68,5 +72,11 @@ export function createIdentity(story, { fetcher = fetch, now = Date.now } = {}) 
     if (cache.size >= 4096) cache.delete(cache.keys().next().value);
     cache.set(session, { user, until: now() + 60000, watchUntil: now() + 300000 });
     return user;
+  }
+  // Rate-limit key for a request. Not proof that the session is valid.
+  identify.session = (cookie) => {
+    const value = sessionCookie(cookie);
+    return value && hash(value);
   };
+  return identify;
 }
