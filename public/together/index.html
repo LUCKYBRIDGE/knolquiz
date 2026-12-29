@@ -6,6 +6,7 @@
   <title>함께 플레이 · 놀퀴즈</title>
   <link rel="stylesheet" href="./style.css" /><link rel="stylesheet" href="./board.css" />
   <link rel="stylesheet" href="./drawing.css" />
+  <link rel="stylesheet" href="./awards.css" />
   <header><a href="../">← 놀퀴즈</a><strong>함께 플레이</strong><button id="leaveGame" hidden>나가기</button></header>
   <p id="checking" hidden role="status" style="visibility: visible; text-align: center">
     연결되면 로그인 계정을 다시 확인해요.
@@ -102,9 +103,11 @@
           <p id="inviteState" role="status"></p>
         </div>
         <button id="award" hidden>🏆 시상식 열기</button>
+        <button id="revealResults" class="light" hidden>결과 바로 보기</button>
         <button id="back" class="light">교사 메뉴</button>
       </aside>
-      <div>
+      <div id="awardCover" hidden></div>
+      <div id="boardDetails">
         <div id="roster"></div>
         <div id="standings"></div>
         <div id="breakdown"></div>

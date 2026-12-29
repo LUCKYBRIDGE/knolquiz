@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rank, ceremony, standings } from '../public/together/standings.js';
+import { rank, ceremony, standings, awardGroups } from '../public/together/standings.js';
 import { createRooms } from './rooms.mjs';
 
 test('tied scores share places and unfinished students never receive a trophy', () => {
@@ -89,4 +89,19 @@ test('board marks tied medals, only celebrates genuine climbs and keeps last pla
   assert.match(quiz.html, /우리 반 총점<strong>40점/);
   assert.doesNotMatch(quiz.html, /현재 /);
   assert.doesNotMatch(standings({jump:false, players:[{num:1,score:0}]}).html, /data-medal/);
+});
+
+test('award order skips empty places and groups every winner without giving unfinished players a medal', () => {
+  const groups = (scores, jump = false) => awardGroups({
+    jump, players: [...scores.map((score, i) => ({num:i+1, score, peak:score, answered:1})), {num:90,score:999,peak:999}],
+  });
+  assert.deepEqual(groups([20,30,10,0]).map(g=>g.place), [3,2,1]);
+  assert.deepEqual(groups([30,30,20,10]).map(g=>g.label), ['3위','공동 1위']);
+  assert.deepEqual(groups([30,20,20,10]).map(g=>g.label), ['공동 2위','1위']);
+  assert.deepEqual(groups([30,20,10,10]).map(g=>g.label), ['공동 3위','2위','1위']);
+  assert.deepEqual(groups([5,5,5,1]).map(g=>g.place), [1]);
+  assert.equal(groups(Array(60).fill(40))[0].names.length,60);
+  assert.equal(groups([375],true)[0].mark,'3.75 m');
+  assert.equal(groups([10])[0].mark,'10점');
+  assert.deepEqual(groups([]),[]);
 });

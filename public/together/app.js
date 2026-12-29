@@ -1,5 +1,5 @@
 import { mountDrawing } from './drawing.js';
-import { rank, standings, ceremony } from './standings.js';
+import { rank, standings, presentAwards } from './standings.js';
 import { startClimb } from './climb.js';
 if (['knolquiz.pages.dev', 'luckybridge.github.io'].includes(location.hostname))
   location.replace('https://knolquiz.com/together/' + location.search);
@@ -174,14 +174,21 @@ async function monitor(action) {
     $('award').hidden = !ended || !results.length;
     $('award').textContent =
       done.length === r.players.length ? '🏆 시상식 열기' : '🏆 제출한 학생으로 시상하기';
-    const present = () => {
-      const modal = $('prizes');
-      modal.innerHTML = ceremony(r, names[r.bank]);
-      $('leaveAwards').onclick = () => modal.close();
-      $('again').onclick = present;
-      if (!modal.open) modal.showModal();
+    const covered = ended && !teacher.revealed && (results.length || done.length < r.players.length);
+    $('awardCover').hidden = $('revealResults').hidden = !covered;
+    $('boardDetails').hidden = !!covered;
+    if (covered) {
+      $('awardCover').innerHTML = `<div><small>놀퀴즈 · ${r.jump ? '최고 높이' : '점수'} 시상식</small>
+        <h2>${results.length ? '오늘의 주인공은?' : '결과를 모으고 있어요'}</h2>
+        <p>${r.players.length}명 참여 · ${done.length}명 제출</p></div>`;
+    }
+    const revealResults = () => {
+      teacher.revealed = true;
+      $('awardCover').hidden = $('revealResults').hidden = true;
+      $('boardDetails').hidden = false;
     };
-    $('award').onclick = present;
+    $('revealResults').onclick = revealResults;
+    $('award').onclick = () => presentAwards($('prizes'), r, names[r.bank], revealResults);
     $('board').classList.toggle('live-board', live);
     $('board').classList.toggle('final-board', !!ended);
     if (live) {
@@ -312,6 +319,10 @@ $('back').onclick = $('return').onclick = () => {
   teacher = null;
   clearReport();
   $('prizes').close();
+  $('revealResults').onclick = null;
+  $('boardDetails').hidden = false;
+  $('awardCover').hidden = $('revealResults').hidden = true;
+  $('awardCover').replaceChildren();
   $('prizes').replaceChildren();
   $('award').onclick = null;
   $('standings').replaceChildren();
