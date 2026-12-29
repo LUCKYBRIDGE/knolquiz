@@ -63,7 +63,19 @@ export function typeId(question) {
   return 30;
 }
 
-// One base-32 digit per attempted type in order of first appearance (at most 30 answers).
-export function encodeMistakes(ids, mistakes) {
-  return [...new Set(ids)].map((id) => (mistakes[id] || 0).toString(32)).join('');
+// Count full rounds and the last partial round in one pass over the original set.
+export function typeCounts(ids, answered = ids.length) {
+  const counts = new Map();
+  const rounds = Math.floor(answered / ids.length);
+  const extra = answered % ids.length;
+  ids.forEach((id, index) => {
+    const n = rounds + Number(index < extra);
+    if (n) counts.set(id, (counts.get(id) || 0) + n);
+  });
+  return counts;
+}
+
+export function encodeMistakes(ids, mistakes, answered = ids.length) {
+  const digits = [...typeCounts(ids, answered).keys()].map(id => (mistakes[id] || 0).toString(32));
+  return answered > 30 ? digits.join('.') : digits.join('');
 }
