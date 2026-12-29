@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rank, ceremony } from '../public/together/standings.js';
+import { rank, ceremony, standings } from '../public/together/standings.js';
 import { createRooms } from './rooms.mjs';
 
 test('tied scores share places and unfinished students never receive a trophy', () => {
@@ -62,4 +62,31 @@ test('30 climbers: current height can fall, peak cannot, one record per final su
   );
   assert.equal((await call('history', { classId: 1 })).rows.length, 30);
   assert.equal((await call('board', { code })).players[29].peak, 2900);
+});
+
+test('board marks tied medals, only celebrates genuine climbs and keeps last places per seat', () => {
+  const players = [
+    {num: 1, peak: 300, height: 190, score: 10},
+    {num: 2, peak: 200, height: 100, score: 20},
+    {num: 3, peak: 160, height: 95, score: 10},
+    {num: 4, peak: 120, height: 40, score: 0},
+  ];
+  const room = {jump: true, players};
+  const first = standings(room);
+  assert.doesNotMatch(first.html, /data-rising/);
+  assert.match(first.html, /7.80 m/);
+  players[2].peak = 300;
+  const next = standings(room, first.places);
+  assert.equal((next.html.match(/data-medal="1"/g) || []).length, 2);
+  assert.equal((next.html.match(/<em>공동/g) || []).length, 2);
+  assert.match(next.html, /data-seat-id="3" data-place="1" data-medal="1" data-rising/);
+  assert.match(next.html, /▲2/);
+  assert.match(next.html, /현재 0.95 m · 10점/);
+  assert.doesNotMatch(next.html, /data-medal="2"/);
+  assert.doesNotMatch(standings(room, next.places).html, /data-rising/);
+  const quiz = standings({...room, jump:false});
+  assert.equal(quiz.places.get(2), 1);
+  assert.match(quiz.html, /우리 반 총점<strong>40점/);
+  assert.doesNotMatch(quiz.html, /현재 /);
+  assert.doesNotMatch(standings({jump:false, players:[{num:1,score:0}]}).html, /data-medal/);
 });

@@ -10,17 +10,43 @@ export function rank(players, jump, final = false) {
     return { ...p, place };
   });
 }
-export function standings(room) {
+export function standings(room, previous = new Map()) {
   const sorted = rank(room.players, room.jump);
-  const max = Math.max(1, value(sorted[0] || { peak: 0, score: 0 }, room.jump));
-  return sorted
-    .map(
-      (p) => `<div class="runner"${p.place === 1 ? ' data-first' : ''}><b>${p.place}위</b><span>${p.num}번</span>
-   <div class="track"><i style="width:${(100 * value(p, room.jump)) / max}%"></i></div>
-   <strong>${room.jump ? meters(p.peak) : p.score + '점'}</strong>
-   <small>${p.offline ? '연결 확인' : room.jump ? '현재 ' + meters(p.height) + ' · ' + p.score + '점' : p.answered !== undefined ? '제출 완료' : p.late ? '중간 합류' : '도전 중'}</small></div>`,
-    )
-    .join('');
+  const max = value(sorted[0] || { peak: 0, score: 0 }, room.jump);
+  const places = new Map();
+  const html = sorted.map((p, index) => {
+    const mark = value(p, room.jump);
+    const tied = sorted[index - 1]?.place === p.place || sorted[index + 1]?.place === p.place;
+    const rise = (previous.get(p.num) ?? p.place) - p.place;
+    const podium = mark > 0 && p.place <= 3;
+    const progress = max ? 100 * mark / max : 0;
+    const label = room.jump ? meters(p.peak) : p.score + '점';
+    const detail = p.offline ? '연결 확인' : room.jump ? '현재 ' + meters(p.height) + ' · ' + p.score + '점'
+      : p.answered !== undefined ? '제출 완료' : p.late ? '중간 합류' : '도전 중';
+    places.set(p.num, p.place);
+    const moved = rise > 0 && !p.offline && mark > 0;
+    return `<div class="runner" data-seat-id="${p.num}" data-place="${p.place}"${podium ? ' data-medal="' + p.place + '"' : ''}${moved ? ' data-rising' : ''}${p.offline ? ' data-offline' : ''}>
+      <b class="rank-mark">${tied && max ? '<em>공동</em>' : ''}${max ? p.place + '위' : '–'}</b>
+      <div class="runner-top"><span class="runner-name">${p.num}번</span>
+      ${moved ? '<span class="rise" aria-label="' + rise + '계단 상승">▲' + rise + '</span>' : ''}
+      <strong>${label}</strong></div>
+      <div class="runner-bottom"><div class="track" aria-hidden="true"><i style="width:${progress}%"></i></div>
+      <small>${detail}</small></div></div>`;
+  }).join('');
+  const total = sorted.reduce((sum, p) => sum + value(p, room.jump), 0);
+  const team = sorted.length % 3 === 0 ? '' : `<div class="team-total">
+    <svg aria-hidden="true" viewBox="0 0 108 76" fill="none">
+      <path d="M6 69L34 30L64 69Z" fill="#488ab8"/>
+      <path d="M57 36V6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <path d="M58 6q7-5 15 0t16 0l-5 8 5 7q-8 4-16 0t-15 0Z" fill="#ffcf52"/>
+      <path d="M23 69L57 23L98 69Z" fill="#5beda9"/>
+      <path d="M57 23L98 69H70L51 46Z" fill="#10ae9f"/>
+      <path d="M40 46L57 23L77 45L62 41L55 49L49 43Z" fill="white"/>
+      <path d="M19 7l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM92 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffdc69"/>
+    </svg>
+    <div>${room.jump ? '우리 반 최고 높이 합계' : '우리 반 총점'}<strong>${room.jump ? meters(total) : total + '점'}</strong></div>
+  </div>`;
+  return { html: html + team, places };
 }
 const trophy = `<svg aria-hidden="true" class="cup" viewBox="0 0 220 184">
 <defs><linearGradient id="gold"><stop stop-color="#e1860e"/><stop offset=".25" stop-color="#ffdd58"/><stop offset=".45" stop-color="#fff6ae"/><stop offset=".72" stop-color="#ffcf37"/><stop offset="1" stop-color="#d97909"/></linearGradient></defs>

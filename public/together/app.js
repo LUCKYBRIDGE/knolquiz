@@ -117,6 +117,12 @@ function inspectResults(done, selected) {
   $('personal').showModal();
 }
 $('personal').onclose = () => $('personalContent').replaceChildren();
+function resultRank(results, num) {
+  const place = results.find(row => row.num === num)?.place;
+  if (!place) return '—';
+  const tied = results.filter(row => row.place === place).length > 1;
+  return `<b class="final-place" data-place="${place}">${tied ? '공동 ' : ''}${place}위</b>`;
+}
 async function monitor(action) {
   clearTimeout(poll);
   const current = code;
@@ -140,11 +146,11 @@ async function monitor(action) {
         `<div class="row"><div><small>${teacher.key ? r.classId + '반' : '우리 반'} · ${r.course ? '한산 · ' : ''}${names[r.bank]}</small><h1>참여 코드</h1><code>${r.code}</code></div><img alt="학생 참여 QR 코드" src="${teacher.qr}"></div>`;
     else
       $('room').innerHTML =
-        `<small>${teacher.key ? r.classId + '반' : '우리 반'} · ${r.course ? '한산 · ' : ''}${names[r.bank]} · ${r.code}</small><h1>${r.now >= r.end ? '최종 결과' : r.now < r.start ? '잠시 후 시작' : '남은 시간 ' + clock(r.end - r.now)}</h1>`;
+        `<small>${teacher.key ? r.classId + '반' : '우리 반'} · ${r.course ? '한산 · ' : ''}${names[r.bank]}${r.now >= r.end ? ' · ' + r.code : ''}</small><h1>${r.now >= r.end ? '최종 결과' : r.now < r.start ? '잠시 후 시작' : '<span>남은 시간</span> ' + clock(r.end - r.now)}</h1>`;
     if (r.start && r.now < r.end) {
       $('room').insertAdjacentHTML(
         'beforeend',
-        `<div class="row"><div><small>중간 합류 코드</small><br><code>${r.code}</code></div><img alt="중간 합류 QR 코드" src="${teacher.qr}"></div>`,
+        `<div class="row"><div><small>참여 코드</small><br><code>${r.code}</code></div><img alt="중간 합류 QR 코드" src="${teacher.qr}"></div>`,
       );
     }
     const done = r.players.filter((p) => p.answered !== undefined);
@@ -176,65 +182,80 @@ async function monitor(action) {
       if (!modal.open) modal.showModal();
     };
     $('award').onclick = present;
-    $('board').classList.toggle('live-map', live && r.jump);
-    $('standings').innerHTML = live ? standings(r) : '';
+    $('board').classList.toggle('live-board', live);
+    $('board').classList.toggle('final-board', !!ended);
+    if (live) {
+      const { html, places } = standings(r, teacher.places);
+      teacher.places = places;
+      if (teacher.standings !== html) {
+        $('standings').innerHTML = html;
+        teacher.standings = html;
+      }
+    } else {
+      $('standings').replaceChildren();
+    }
     const sum = (key) => done.reduce((s, p) => s + p[key], 0);
-    $('roster').innerHTML =
-      `<h2>${r.players.length}명 참여 · ${done.length}명 제출</h2>
-      <p>${r.size}문항 · ${r.minutes}분 · ${ended ? '제출된 결과 기준' : r.jump ? '높이·점수 약 5초 간격' : '점수는 약 10초마다 반영됩니다.'}</p>` +
-      (done.length
-        ? tiles(
-            '평균 점수',
-            Math.round((sum('score') / done.length) * 10) / 10 + '점',
-            '전체 정답률',
-            rate(sum('correct'), sum('answered')),
-          )
-        : '') +
-      (live
-        ? `<h2>${r.jump ? '최고 높이 순위' : '점수 순위'}</h2>`
-        : table(
-            [
-              ...(ended ? ['순위'] : []),
-              '번호',
-              ...(r.jump ? ['최고 높이'] : []),
-              '점수',
-              '정답률',
-              '정답/풀이',
-              '상태',
-            ],
-            r.players
-              .sort((a, b) =>
-                ended
-                  ? (results.find((p) => p.num === a.num)?.place ?? 999) -
-                      (results.find((p) => p.num === b.num)?.place ?? 999) || a.num - b.num
-                  : a.num - b.num,
-              )
-              .map((p) => [
-                ...(ended ? [results.find((row) => row.num === p.num)?.place ?? '—'] : []),
-                ended && p.answered !== undefined
-                  ? `<button class="type-link" data-seat="${p.num}">${p.num}번 ›</button>`
-                  : p.num + '번',
-                ...(r.jump ? [(p.peak / 100).toFixed(2) + ' m'] : []),
-                p.score + '점',
-                rate(p.correct, p.answered),
-                p.answered === undefined ? '—' : p.correct + '/' + p.answered,
-                p.answered !== undefined
-                  ? p.answered >= r.size
-                    ? '완료'
-                    : p.answered
-                      ? '일부 풀이'
-                      : '미응답'
-                  : p.offline
-                    ? '연결 확인'
-                    : ended
-                      ? '미제출'
-                      : r.start
-                        ? p.late
-                          ? '중간 합류'
-                          : '진행 중'
-                        : '준비 완료',
-              ]),
-          ));
+    if (live) {
+      $('roster').innerHTML =
+        `<h2><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 6H3Q3 17 12 17M24 6H29Q29 17 20 17M16 18V26M10 28H22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path fill="currentColor" d="M7 3H25L23 13Q22 20 16 20Q10 20 9 13Z"/><path fill="#875302" d="M16 5l1.5 3 3.5.5-2.5 2.5.6 3.4-3.1-1.6-3.1 1.6.6-3.4L11 8.5l3.5-.5Z"/></svg>${r.jump ? '최고 높이 순위' : '점수 순위'}</h2>
+        <span class="race-count">${r.players.length}명 참여${done.length ? ' · ' + done.length + '명 제출' : ''}</span>
+        <span class="race-key"><b>▲</b> 지난 순위보다 상승</span>`;
+    } else {
+      $('roster').innerHTML =
+        `<h2>${r.players.length}명 참여 · ${done.length}명 제출</h2>
+        <p>${r.size}문항 · ${r.minutes}분 · ${ended ? '제출된 결과 기준' : '모두 입장하면 시작해 주세요.'}</p>` +
+        (done.length
+          ? tiles(
+              '평균 점수',
+              Math.round((sum('score') / done.length) * 10) / 10 + '점',
+              '전체 정답률',
+              rate(sum('correct'), sum('answered')),
+            )
+          : '') +
+        table(
+          [
+            ...(ended ? ['순위'] : []),
+            '번호',
+            ...(r.jump ? ['최고 높이'] : []),
+            '점수',
+            '정답률',
+            '정답/풀이',
+            '상태',
+          ],
+          r.players
+            .sort((a, b) =>
+              ended
+                ? (results.find((p) => p.num === a.num)?.place ?? 999) -
+                    (results.find((p) => p.num === b.num)?.place ?? 999) || a.num - b.num
+                : a.num - b.num,
+            )
+            .map((p) => [
+              ...(ended ? [resultRank(results, p.num)] : []),
+              ended && p.answered !== undefined
+                ? `<button class="type-link" data-seat="${p.num}">${p.num}번 ›</button>`
+                : p.num + '번',
+              ...(r.jump ? [(p.peak / 100).toFixed(2) + ' m'] : []),
+              p.score + '점',
+              rate(p.correct, p.answered),
+              p.answered === undefined ? '—' : p.correct + '/' + p.answered,
+              p.answered !== undefined
+                ? p.answered >= r.size
+                  ? '완료'
+                  : p.answered
+                    ? '일부 풀이'
+                    : '미응답'
+                : p.offline
+                  ? '연결 확인'
+                  : ended
+                    ? '미제출'
+                    : r.start
+                      ? p.late
+                        ? '중간 합류'
+                        : '진행 중'
+                      : '준비 완료',
+            ]),
+        );
+    }
     if (ended && done.length) {
       const root = $('breakdown');
       if (root.dataset.count !== String(done.length)) {
