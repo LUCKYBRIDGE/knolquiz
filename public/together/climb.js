@@ -24,7 +24,7 @@ export function startClimb(stage, room, engine, record, persist) {
       },
     },
     restored: climb.position,
-    exhausted: () => room.answered >= room.size,
+    exhausted: () => false,
     image: (path) => new URL('../quiz/nets/' + path, location.href).href,
   };
   window.knolQuizClimb = bridge;
@@ -67,7 +67,7 @@ export function startClimb(stage, room, engine, record, persist) {
       }
     }
     document.getElementById('climbScore').textContent =
-      room.correct * 10 + '점 · ' + room.answered + '/' + room.size;
+      room.correct * 10 + '점 · 총 ' + room.answered + '문항';
     document.getElementById('peak').textContent = '최고 ' + (climb.peak / 100).toFixed(2) + ' m';
   }
   sample();

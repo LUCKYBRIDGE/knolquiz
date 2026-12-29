@@ -320,6 +320,8 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
     const p = r.players.get(b.num);
     requireThat(p && p.account === user.id && p.token === b.token, 403);
     p.last = time;
+    // Bound totals by elapsed round time, without limiting play to one set.
+    const maxAttempts = r.jump ? r.size + Math.max(0, Math.floor((Math.min(time, r.end) - r.start) / 250)) : r.size;
     const recordHeight = () => {
       if (!r.jump) return;
       const limit = r.course === 'hansan-v2' ? 36000 : 6000;
@@ -345,7 +347,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
       });
       active(r.code);
     } else if (action === 'score') {
-      requireThat(r.start && time >= r.start && valid(b.score, r.size * 10) && b.score % 10 === 0);
+      requireThat(r.start && time >= r.start && valid(b.score, maxAttempts * 10) && b.score % 10 === 0);
       if (time < r.end && !p.saving && p.answered === undefined) {
         recordHeight();
         // Optional for older clients. Room-local insertion order is stable until expiry.
@@ -355,9 +357,9 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
         p.score = Math.max(p.score, b.score);
       }
     } else if (action === 'finish') {
-      requireThat(r.start && time >= r.start && valid(b.answered, r.size) && valid(b.correct, b.answered));
+      requireThat(r.start && time >= r.start && valid(b.answered, maxAttempts) && valid(b.correct, b.answered));
       requireThat((!r.jump && b.answered === r.size) || time >= r.end, 409);
-      const skills = pack(r.types.slice(0, b.answered), b.misses, b.correct);
+      const skills = pack(r.types, b.misses, b.correct, b.answered);
       requireThat(skills !== null);
       if (p.answered === undefined && !p.saving) {
         requireThat(b.correct * 10 >= p.score);

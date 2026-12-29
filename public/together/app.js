@@ -5,7 +5,7 @@ if (['knolquiz.pages.dev', 'luckybridge.github.io'].includes(location.hostname))
 const trial = new URLSearchParams(location.search).get('test') === '1';
 if (trial) document.querySelector('header strong').textContent = '[테스트] 함께 플레이';
 import { createRecovery, purgeExpired } from './recovery.js';
-import { typeId, encodeMistakes } from './types.js';
+import { typeId, encodeMistakes, typeCounts } from './types.js';
 import {
   table,
   rate,
@@ -69,7 +69,7 @@ async function api(action, body = {}) {
         (action === 'wait' || action === 'score' || action === 'finish')))
   )
     changedAccount();
-  if (!response.ok) throw Object.assign(new Error(), { status: response.status });
+  if (!response.ok) throw Object.assign(new Error(), { status: response.status, action });
   return response.json();
 }
 function warn(e) {
@@ -77,7 +77,10 @@ function warn(e) {
     {
       400: '입력한 값을 확인해 주세요.',
       403: '로그인한 계정의 학급과 참여 권한을 확인해 주세요.',
-      409: '이미 사용 중인 번호이거나 끝난 방입니다. 기존 참여자는 같은 기기에서 이어 주세요.',
+      409: e.action === 'join'
+        ? '이 번호로 이미 참여했거나 입장이 마감됐어요. 처음 참여한 기기와 브라우저에서 다시 열어 주세요.'
+        : e.action === 'preview' ? '이미 끝난 방입니다. 선생님께 새 참여 코드를 확인해 주세요.'
+        : e.action === 'submitted' ? '이미 결과를 제출한 방입니다.' : '현재 방 상태를 확인해 주세요.',
       423: '다른 탭에서 이미 풀고 있어요. 원래 탭에서 이어 주세요.',
       410: '방이 없거나 만료되었습니다.',
       429: '잠시 후 다시 시도해 주세요.',
@@ -215,7 +218,7 @@ async function monitor(action) {
                 rate(p.correct, p.answered),
                 p.answered === undefined ? '—' : p.correct + '/' + p.answered,
                 p.answered !== undefined
-                  ? p.answered === r.size
+                  ? p.answered >= r.size
                     ? '완료'
                     : p.answered
                       ? '일부 풀이'
@@ -502,21 +505,31 @@ function play(room, questions, release) {
   let stopClimb;
   const heights = () => (room.jump ? { height: room.climb?.height || 0, peak: room.climb?.peak || 0 } : {});
   function record(result) {
-    const id = ids[room.answered];
+    const id = ids[room.answered % room.size];
     if (!result.correct) room.mistakes[id] = (room.mistakes[id] || 0) + 1;
     room.answered++;
     room.correct += Number(result.correct);
     persist();
   }
-  const engine = createQuizEngine({
-    questionBank: { questions: questions.slice(room.answered) },
+  const makeEngine = (offset) => createQuizEngine({
+    questionBank: { questions: questions.slice(offset) },
     settings: {
       selectionMode: 'sequential',
-      questionCount: room.size - room.answered,
+      questionCount: room.size - offset,
       score: { base: 10 },
       shuffleChoices: false,
     },
   });
+  let batch = makeEngine(room.answered % room.size);
+  const engine = {
+    nextQuestion() {
+      const question = batch.nextQuestion();
+      if (question || !room.jump) return question;
+      batch = makeEngine(0);
+      return batch.nextQuestion();
+    },
+    submitAnswer: choice => batch.submitAnswer(choice),
+  };
   function update(state) {
     if (done) return;
     // An earlier score response can arrive after the instructor changed the timer.
@@ -586,12 +599,12 @@ function play(room, questions, release) {
     stage.innerHTML =
       `<small>${names[room.bank]} · ${num}번</small><h1>도전 완료!</h1>` +
       tiles('내 점수', score() + '점', '정답률', rate(room.correct, room.answered)) +
-      `<p>정답 ${room.correct}개 · 풀이 ${room.answered}개 · 미응답 ${room.size - room.answered}개</p>`;
+      `<p>정답 ${room.correct}개 · 풀이 ${room.answered}개 · 미응답 ${Math.max(0, room.size - room.answered)}개</p>`;
     stage.insertAdjacentHTML(
       'beforeend',
       (room.jump ? '<h2>최고 높이 ' + (heights().peak / 100).toFixed(2) + ' m</h2>' : '') +
         '<h2>내 오답 유형</h2>' +
-        mistakesTable(localTypes(ids.slice(0, room.answered), room.mistakes)),
+        mistakesTable(localTypes(ids, room.mistakes, room.answered)),
     );
     $('sync').textContent = '결과 제출 중…';
     let delay = 1000;
@@ -602,7 +615,7 @@ function play(room, questions, release) {
           ...heights(),
           correct: room.correct,
           answered: room.answered,
-          misses: encodeMistakes(ids.slice(0, room.answered), room.mistakes),
+          misses: encodeMistakes(ids, room.mistakes, room.answered),
         });
         forget();
         $('sync').textContent = '선생님께 결과를 보냈어요.';
@@ -623,7 +636,7 @@ function play(room, questions, release) {
     const q = engine.nextQuestion();
     if (!q) return finish();
     const host = dialog || stage;
-    host.innerHTML = `<div class="row"><strong>${room.answered + 1} / ${room.size}</strong>${dialog ? '' : '<b id="time"></b>'}<strong>${score()}점</strong></div>
+    host.innerHTML = `<div class="row"><strong>${room.jump ? Math.floor(room.answered / room.size) + 1 + '회차 · ' : ''}${room.answered % room.size + 1} / ${room.size}</strong>${dialog ? '' : '<b id="time"></b>'}<strong>${score()}점</strong></div>
       <h2 id="prompt"></h2><div id="figure"></div><div class="choices" id="choices"></div><p role="status" id="feedback"></p>`;
     $('prompt').textContent = q.prompt;
     if (q.question && q.type !== 'validity') {
@@ -699,14 +712,16 @@ function play(room, questions, release) {
         stopClimb = startClimb(stage, room, engine, record, persist);
         if (room.course === 'hansan-v2') {
           window.knolQuizClimb.ask = (onAnswer) => {
-            if (done || room.answered >= room.size || stage.querySelector('dialog')) return;
+            if (done || now() >= room.end || stage.querySelector('dialog')) return;
             const dialog = document.createElement('dialog');
             dialog.className = 'climb-question';
             dialog.setAttribute('aria-label', '점프맵 퀴즈');
             dialog.oncancel = (event) => event.preventDefault();
             stage.append(dialog);
             question(dialog, onAnswer);
-            dialog.showModal();
+            // Opening our own modal returns focus from the map iframe synchronously.
+            openingQuiz = true;
+            try { dialog.showModal(); } finally { openingQuiz = false; }
           };
         }
       } else question();
@@ -739,20 +754,21 @@ async function enter(seat, automatic = false) {
         const received = Date.now();
         if (state.submitted) {
           recovery.forget(saved);
-          throw Object.assign(new Error(), { status: 409 });
+          throw Object.assign(new Error(), { status: 409, action: 'submitted' });
         }
         const questions = await prepare(state);
-        const attempted = questions.slice(0, saved.answered).map(typeId);
+        if (!Number.isSafeInteger(saved.answered) || saved.answered < 0 || !Number.isSafeInteger(saved.correct) ||
+            saved.correct < 0 || saved.correct > saved.answered || (!state.jump && saved.answered > state.size))
+          throw Object.assign(new Error(), { status: 400 });
         const wrong = saved.mistakes || {};
-        const counts = new Map();
-        for (const id of attempted) counts.set(id, (counts.get(id) || 0) + 1);
+        const counts = typeCounts(questions.map(typeId), saved.answered);
         let total = 0;
         for (const [id, count] of counts) {
           const n = wrong[id] ?? 0;
           if (!Number.isInteger(n) || n < 0 || n > count) throw Object.assign(new Error(), { status: 400 });
           total += n;
         }
-        if (total !== saved.answered - saved.correct || saved.answered > state.size)
+        if (total !== saved.answered - saved.correct)
           throw Object.assign(new Error(), { status: 400 });
         play({ ...saved, ...state, now: state.now + Date.now() - received }, questions, release);
         return;
@@ -880,6 +896,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && identity) document.documentElement.style.visibility = 'hidden';
   if (!document.hidden) verify();
 });
-window.addEventListener('focus', verify);
+let openingQuiz = false;
+window.addEventListener('focus', () => { if (!openingQuiz) verify(); });
 purgeExpired();
 verify();

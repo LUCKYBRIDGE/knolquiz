@@ -1,4 +1,4 @@
-import { labels } from './types.js';
+import { labels, typeCounts } from './types.js';
 
 export const rate = (right, total) => (total ? Math.round((right / total) * 1000) / 10 + '%' : '—');
 export const table = (headers, rows) =>
@@ -98,9 +98,8 @@ export function mistakesTable(types) {
   );
 }
 
-export function localTypes(ids, mistakes) {
-  const totals = new Map();
-  for (const id of ids) totals.set(id, (totals.get(id) || 0) + 1);
+export function localTypes(ids, mistakes, answered = ids.length) {
+  const totals = typeCounts(ids, answered);
   return [...totals].map(([id, n]) => [id, n, mistakes[id] || 0]);
 }
 export function studentTypes(list) {
@@ -125,7 +124,7 @@ export function studentTypes(list) {
 }
 export function lessons(rows, names) {
   return table(
-    ['날짜', '콘텐츠', '점수', '정답률', '정답/풀이/전체', '틀린 유형'],
+    ['날짜', '콘텐츠', '점수', '정답률', '정답/풀이/기본 문항', '틀린 유형'],
     rows.map((r) => [
       new Date(r.started).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' }),
       names[r.bank],

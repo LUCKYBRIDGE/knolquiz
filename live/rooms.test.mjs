@@ -406,3 +406,21 @@ test('Hansan course follows the room, including recovery, high scores and peer c
   await call('finish', { ...a, answered: 1, correct: 1, misses: '0' });
   assert.equal((await call('board', host)).players[0].peak, a.peak);
 });
+
+test('jump rounds accumulate score and mistakes, persisting only the final result', async t => {
+  const {call, teacher, advance, count} = setup(t);
+  const {code} = await call('create', {...teacher, bank:'a', jump:true, size:5, minutes:5});
+  const {token} = await call('join', {code, num:1});
+  const seat = {num:1, token, code, height:200, peak:360};
+  const host = {key:teacher.key,code};
+  await call('start',host);
+  advance(90000);
+  await call('score',{...seat,score:600});
+  assert.equal(count(),0);
+  await call('stop',host);
+  await call('finish',{...seat,answered:101,correct:60,misses:'19'});
+  const player=(await call('board',host)).players[0];
+  assert.equal(player.score,600);
+  assert.deepEqual(player.types,[[1,101,41]]);
+  assert.equal(count(),1);
+});
