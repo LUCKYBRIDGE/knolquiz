@@ -140,6 +140,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
     order: r.order,
     start: r.start,
     end: r.end,
+    clockVersion: r.clockVersion || 0,
     now: now(),
   });
   const board = (r, seen) => {
@@ -256,6 +257,18 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
         invitations.publish(r);
       }
       if (action === 'withdraw') invitations.close(r);
+      // Reuse the teacher start route. A repeated request with an old deadline is a no-op.
+      if (action === 'start' && b.extendFrom !== undefined) {
+        requireThat(r.start && time >= r.start && time < r.end && Number.isSafeInteger(b.extendFrom), 409);
+        if (r.end === b.extendFrom) {
+          requireThat(r.end + minute < r.expires, 409);
+          r.minutes++;
+          r.end += minute;
+          r.clockVersion = (r.clockVersion || 0) + 1;
+          wake(r);
+        }
+        return board(r);
+      }
       if (action === 'start' && !r.start) {
         requireThat(r.players.size > 0, 409);
         r.start = time + 4000;
@@ -266,6 +279,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
       }
       if (action === 'stop') {
         requireThat(r.start && time >= r.start, 409);
+        if (time < r.end) r.clockVersion = (r.clockVersion || 0) + 1;
         r.end = Math.min(time, r.end);
         invitations.close(r);
         wake(r);
@@ -357,6 +371,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
       }
     } else requireThat(['wait', 'state'].includes(action));
     const response = { now: now(), start: r.start, end: r.end };
+    if (r.clockVersion) response.clockVersion = r.clockVersion;
     if (action === 'score' && r.jump && time < r.end && p.point && p.answered === undefined) {
       // 1 byte for the temporary slot, 2 bytes per axis. Never send account IDs.
       const packed = Buffer.alloc(5 * (r.players.size - 1));

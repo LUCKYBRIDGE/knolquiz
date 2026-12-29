@@ -277,6 +277,11 @@ main:has(.climbing) {
   .live-map #station img {
     width: min(100%, 28vh);
   }
+  .live-map #station .pair:has(#extend:not([hidden])) {
+    flex-direction: row;
+    gap: 4px;
+  }
+  .live-map #station #extend { flex: 0 0 36%; }
   .live-map #station button {
     padding: 8px 4px;
     font-size: clamp(14px, 1.3vw, 19px);

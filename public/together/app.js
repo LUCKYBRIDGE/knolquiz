@@ -118,7 +118,8 @@ async function monitor(action) {
   const current = code;
   const attempt = ++revision;
   try {
-    const r = await api(action, {
+    const r = await api(action === 'extend' ? 'start' : action, {
+      ...(action === 'extend' ? { extendFrom: roomEnd } : {}),
       key: teacher.key,
       code,
       seen: Number($('breakdown').dataset.count) || undefined,
@@ -156,6 +157,7 @@ async function monitor(action) {
     $('start').hidden = !!r.start;
     $('start').disabled = !r.players.length;
     $('stop').hidden = !r.start || ended || r.now < r.start;
+    $('extend').hidden = $('stop').hidden;
     $('back').hidden = !!r.start && !ended;
     const live = !!r.start && !ended;
     const results = rank(r.players, r.jump, true);
@@ -267,6 +269,14 @@ for (const action of ['invite', 'withdraw']) {
   };
 }
 $('start').onclick = () => monitor('start');
+$('extend').onclick = async () => {
+  $('extend').disabled = true;
+  try {
+    await monitor('extend');
+  } finally {
+    $('extend').disabled = false;
+  }
+};
 $('stop').onclick = () => {
   if (confirm('반 전체의 실시간 플레이를 종료하고 지금까지의 결과를 제출할까요?')) monitor('stop');
 };
@@ -506,10 +516,13 @@ function play(room, questions, release) {
   });
   function update(state) {
     if (done) return;
+    // An earlier score response can arrive after the instructor changed the timer.
+    if ((state.clockVersion || 0) < (room.clockVersion || 0)) return;
+    room.clockVersion = state.clockVersion || 0;
     offset = state.now - Date.now();
     if (!room.start && state.start) room.start = state.start;
     if (state.end && room.end !== state.end) {
-      room.end = Math.min(room.end || Infinity, state.end);
+      room.end = state.end;
       persist();
     }
     room.now = state.now;

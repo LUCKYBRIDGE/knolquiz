@@ -358,3 +358,24 @@ test('jump positions stay in the active room, exclude self, expire and never rea
   await call('stop', host);
   assert.equal((await call('score', one)).peers, undefined);
 });
+
+test('only the host can extend an active timer once per observed end, then stop', async t => {
+  const { call, create, teacher, advance } = setup(t);
+  const { code } = await create();
+  const host = { code, key: teacher.key };
+  const { token } = await call('join', { code, num: 1 });
+  const seat = { code, num: 1, token };
+  const { end } = await call('start', host);
+  const extend = { ...host, extendFrom: end };
+  advance(4000);
+  await assert.rejects(call('start', { ...seat, extendFrom: end }), { status: 403 });
+  const waiting = call('wait', { ...seat, end });
+  const changed = await call('start', extend);
+  assert.equal(changed.end, end + 60000);
+  assert.equal((await waiting).end, changed.end);
+  assert.equal((await call('start', extend)).end, changed.end);
+  assert.equal((await call('state', seat)).end, changed.end);
+  const stopped = await call('stop', host);
+  assert.ok(stopped.end < end && stopped.clockVersion > changed.clockVersion);
+  await assert.rejects(call('start', extend), { status: 409 });
+});
