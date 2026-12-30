@@ -77,6 +77,7 @@ test('30 students, one common start, no live writes, final summaries only, retri
   }
   await call('score', { ...first, score: 10 });
   assert.equal((await call('board', host)).players[0].score, 80);
+  assert.equal((await call('board', host)).players[0].awardTag, undefined);
   assert.equal(count(), 0);
   await assert.rejects(call('finish', { ...first, answered: 9, correct: 8 }));
   await assert.rejects(call('finish', { ...first, answered: 10, correct: 11 }));
@@ -88,6 +89,9 @@ test('30 students, one common start, no live writes, final summaries only, retri
   const board = await call('board', host);
   assert.equal(board.end, board.now);
   assert.equal(board.players[0].score, 90);
+  assert.match(board.players[0].awardTag, /^[a-f0-9]{64}$/);
+  assert.equal(new Set(board.players.map(p=>p.awardTag)).size,30);
+  assert.ok(!JSON.stringify(board).includes('student1'));
   assert.equal((await call('history', teacher)).rows.length, 30);
   assert.equal((await call('history', { ...teacher, key: other })).rows.length, 0);
   assert.equal((await call('history', { ...teacher, classId: 2 })).rows.length, 0);

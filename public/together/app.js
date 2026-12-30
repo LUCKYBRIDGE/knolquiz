@@ -30,6 +30,21 @@ const names = {
 };
 const tiles = (left, a, right, b) =>
   `<div class="pair"><div class="tile">${left}<b>${a}</b></div><div class="tile">${right}<b>${b}</b></div></div>`;
+// How the teacher wants equal records to be ordered, remembered on this device.
+// A quiz score already is the number of correct answers, so only accuracy helps.
+const tieRules = (jump) => jump
+  ? { correct: '정답 수, 정답률 순으로 가리기 (기본)', rate: '정답률, 정답 수 순으로 가리기', none: '공동 순위로 두기' }
+  : { correct: '정답률로 가리기 (기본)', none: '공동 순위로 두기' };
+const tieKey = jump => 'together-tie-' + (jump ? 'jump' : 'quiz');
+const tieChoices = new Map();
+function savedTie(jump) {
+  if (tieChoices.has(jump)) return tieChoices.get(jump);
+  try {
+    const choice = localStorage.getItem(tieKey(jump)) ?? localStorage.getItem('together-tie');
+    if (Object.hasOwn(tieRules(jump), choice)) return choice;
+  } catch { /* Storage may be disabled on shared devices. */ }
+  return 'correct';
+}
 const clock = (ms) => {
   const s = Math.ceil(Math.max(0, ms) / 1000);
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -153,6 +168,7 @@ async function monitor(action) {
         `<div class="row"><div><small>참여 코드</small><br><code>${r.code}</code></div><img alt="중간 합류 QR 코드" src="${teacher.qr}"></div>`,
       );
     }
+    r.tie = teacher.tie;
     const done = r.players.filter((p) => p.answered !== undefined);
     const ended = r.end && r.now >= r.end;
     $('invitations').hidden = !!ended;
@@ -170,7 +186,7 @@ async function monitor(action) {
     $('extend').hidden = $('stop').hidden;
     $('back').hidden = !!r.start && !ended;
     const live = !!r.start && !ended;
-    const results = rank(r.players, r.jump, true);
+    const results = rank(r.players, r.jump, true, r.tie);
     $('award').hidden = !ended || !results.length;
     $('award').textContent =
       done.length === r.players.length ? '🏆 시상식 열기' : '🏆 제출한 학생으로 시상하기';
@@ -188,7 +204,7 @@ async function monitor(action) {
       $('boardDetails').hidden = false;
     };
     $('revealResults').onclick = revealResults;
-    $('award').onclick = () => presentAwards($('prizes'), r, names[r.bank], revealResults);
+    $('award').onclick = () => presentAwards($('prizes'), r, names[r.bank], revealResults, apiOrigin);
     $('board').classList.toggle('live-board', live);
     $('board').classList.toggle('final-board', !!ended);
     if (live) {
@@ -210,7 +226,7 @@ async function monitor(action) {
     } else {
       $('roster').innerHTML =
         `<h2>${r.players.length}명 참여 · ${done.length}명 제출</h2>
-        <p>${r.size}문항 · ${r.minutes}분 · ${ended ? '제출된 결과 기준' : '모두 입장하면 시작해 주세요.'}</p>` +
+        <p>${r.size}문항 · ${r.minutes}분 · ${ended ? '제출된 결과 기준 · 기록이 같으면 ' + (tieRules(r.jump)[r.tie] || tieRules(r.jump).correct).replace(' (기본)', '') : '모두 입장하면 시작해 주세요.'}</p>` +
         (done.length
           ? tiles(
               '평균 점수',
@@ -457,6 +473,8 @@ $('setup').onsubmit = async (e) => {
               size: +f.get('size'),
               minutes: +f.get('minutes'),
             });
+      // A resumed room may have a different game from the setup form.
+      teacher.tie = e.submitter?.value === 'resume' ? savedTie(!!room.jump) : f.get('tie');
       teacher.classId = room.classId;
       e.target.elements.resume.value = room.code;
       code = room.code;
@@ -904,8 +922,19 @@ async function verify() {
     $('teacher').open = role === 'teacher';
     if (role === 'teacher') {
       if (new URLSearchParams(location.search).get('game') === 'jump') $('setup').elements.game.value = 'jump';
-      const { game, course, bank } = $('setup').elements;
-      const syncCourse = () => { $('courseField').hidden = game.value !== 'jump'; };
+      const { game, course, bank, tie } = $('setup').elements;
+      const syncCourse = () => {
+        $('courseField').hidden = game.value !== 'jump';
+        const chosen = savedTie(game.value === 'jump');
+        tie.replaceChildren(...Object.entries(tieRules(game.value === 'jump')).map(([id, text]) => new Option(text, id)));
+        tie.value = chosen;
+        if (!tie.value) tie.value = 'correct';
+      };
+      tie.onchange = () => {
+        const jump = game.value === 'jump';
+        tieChoices.set(jump, tie.value);
+        try { localStorage.setItem(tieKey(jump), tie.value); } catch { /* This visit only. */ }
+      };
       game.onchange = syncCourse;
       syncCourse();
       course.onchange = () => {

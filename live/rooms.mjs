@@ -160,7 +160,9 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
       classId: r.classId,
       minutes: r.minutes,
       players: [...r.players.values()].map(
-        ({ num, score, answered, correct, last, skills, late, height, peak }) => ({
+        ({ num, score, answered, correct, last, skills, late, height, peak, account }) => ({
+          // Bind the seat to the submitted account without sending its persistent identifier.
+          awardTag: r.end && now() >= r.end && answered !== undefined ? digest('award:' + r.code + ':' + account) : undefined,
           height,
           peak,
           late: late || undefined,

@@ -1,18 +1,35 @@
-import { medalStyle } from './award-art.js';
+import { medalStyle, raisedMedal, heroes, podium } from './award-art.js';
 const meters = (value) => (value / 100).toFixed(2) + ' m';
 const value = (p, jump) => (jump ? p.peak : p.score);
-export function rank(players, jump, final = false) {
+const right = p => p.correct ?? p.score / 10;
+const accuracy = p => p.answered ? right(p) / p.answered : 0;
+// What separates equal records, in order. The teacher picks one per class:
+// 'correct' (default), 'rate' (accuracy first) or 'none' (share the place).
+const breakers = { correct: [right, accuracy], rate: [accuracy, right], none: [] };
+const tieKeys = tie => breakers[tie] || breakers.correct;
+
+// Players who are still equal share a place and the next record takes the next
+// one (1, 1, 2, 3), so a tie never empties a step. Board, ceremony and report
+// all use this. Accuracy exists only after submission, so a live climb is split
+// by correct answers alone; a quiz score already is the number of them.
+export function rank(players, jump, final = false, tie) {
+  const live = jump && tieKeys(tie)[0] === right ? [right] : [];
+  const keys = [p => value(p, jump), ...(final ? tieKeys(tie) : live)];
+  const compare = (a, b) => {
+    for (const key of keys) if (key(a) !== key(b)) return key(b) - key(a);
+    return 0;
+  };
   const ordered = players
     .filter((p) => !final || (p.answered !== undefined && (p.answered > 0 || (jump && p.peak > 0))))
-    .sort((a, b) => value(b, jump) - value(a, jump) || a.num - b.num);
+    .sort((a, b) => compare(a, b) || a.num - b.num);
   let place = 0;
   return ordered.map((p, i) => {
-    if (!i || value(p, jump) !== value(ordered[i - 1], jump)) place = i + 1;
+    if (!i || compare(p, ordered[i - 1])) place++;
     return { ...p, place };
   });
 }
 export function standings(room, previous = new Map()) {
-  const sorted = rank(room.players, room.jump);
+  const sorted = rank(room.players, room.jump, false, room.tie);
   const max = value(sorted[0] || { peak: 0, score: 0 }, room.jump);
   const places = new Map();
   const html = sorted.map((p, index) => {
@@ -50,17 +67,24 @@ export function standings(room, previous = new Map()) {
   return { html: html + team, places };
 }
 
-// The ceremony uses the same competition ranks as the final report. Keep the
-// entire tied group together and never invent a place that was skipped.
+// The ceremony uses the same places as the final report and keeps every tied
+// group together. A step stays empty only when there are too few records.
 export function awardGroups(room) {
-  const sorted = rank(room.players, room.jump, true);
+  const sorted = rank(room.players, room.jump, true, room.tie);
   return [3, 2, 1].flatMap(place => {
     const group = sorted.filter(p => p.place === place);
     if (!group.length) return [];
     const names = group.map(p => p.num + '번');
     const label = (names.length > 1 ? '공동 ' : '') + place + '위';
     const mark = room.jump ? meters(group[0].peak) : group[0].score + '점';
-    return [{ place, label, mark, names }];
+    // Equal records on different steps need the reason in plain sight.
+    const first = group[0];
+    const rivals = sorted.filter(p => p.place !== place && value(p, room.jump) === value(first, room.jump));
+    const why = tieKeys(room.tie).filter((key, i, keys) => rivals.some(p =>
+      key(p) !== key(first) && keys.slice(0, i).every(k => k(p) === k(first))))
+      .map(key => key === right ? '정답 ' + right(first) + '개' : '정답률 ' + Math.round(accuracy(first) * 1000) / 10 + '%');
+    const seats = group.slice(0, 3).map(({num, awardTag}) => ({num, tag:awardTag}));
+    return [{ place, label, mark, names, why, seats }];
   });
 }
 
@@ -69,71 +93,58 @@ const sizeClass = n => n > 24 ? 'crowd' : n > 8 ? 'many' : n > 3 ? 'several' : '
 function winners(group) {
   return group.names.map(name => `<span>${name}</span>`).join('');
 }
-function cup(place) {
-  return `<div class="cup-display"><img class="cup" alt="" width="640" height="640" src="./cup-${place}.webp">${twinkle.repeat(3)}</div>`;
-}
-
-// The white host is drawn in the same style as the KnolQuiz mark. The
-// jump map heroes represent seats, without loading personal profiles.
-const hostArt = `<svg class="host-art" viewBox="0 0 160 190" aria-hidden="true">
-  <ellipse cx="75" cy="179" rx="61" ry="8" fill="#090a29" opacity=".35"/>
-  <g stroke="#172439" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M47 149l-8 21q-1 10 17 6l10-20m22-2 6 22q24 3 19-7l-9-19" fill="white"/>
-    <path d="M35 98Q5 87 8 108q1 10 29 17" fill="white"/>
-    <path d="M24 132C17 70 36 36 80 35q54 0 49 102c-1 42-99 39-105-5" fill="white"/>
-    <path d="M31 130q21 25 94-1l-2 13q-17 35-87 10Z" fill="#cbdef9" stroke="none"/>
-    <path d="M32 53L50 5l16 23L92 7l-1 25 28-13-7 33Q68 39 32 53Z" fill="#ffda56"/>
-    <path d="M66 35l6-7 8 6-6 8Z" fill="#ff7960" stroke-width="3"/>
-    <path d="M61 80q9-14 17 0M96 80q8-14 16 0" fill="none"/>
-    <path d="M78 92h19q-8 23-19 0Z" fill="#f17975" stroke-width="3"/>
-    <path d="M49 117l20 9v-5l20-6v24l-21-8-19 9Z" fill="#ff6566"/>
-    <path stroke="#ffb2ae" stroke-width="7" d="M54 92h5m50 0h5"/>
-    <g class="give"><path d="M110 136q39-1 41-33c-1-17-25-17-24 0l-19 6" fill="#fff"/>
-    <path d="M143 74l5-10m3 21 7-5" stroke="#ffda56"/></g>
-  </g>
+// The climb of the classroom board, seen from the summit: the same teal peaks
+// and flag under a clear sky. Flat shapes, painted once behind the podium.
+const ridge = (points, fill) => `<path fill="${fill}" d="M${points.map(p => p.join(' ')).join('L')}V900H${points[0][0]}Z"/>`;
+const snow = (x, y, w, h) => `<path fill="#fff" d="M${x} ${y}L${x+w} ${y+h}L${x+w*.52} ${y+h*.8}L${x+w*.2} ${y+h*1.12}L${x-w*.22} ${y+h*.78}L${x-w*.6} ${y+h*1.08}L${x-w} ${y+h}Z"/>`;
+const cloud = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" fill="#fff" d="M22 60a22 22 0 0 1 4-43A34 34 0 0 1 90 8a26 26 0 0 1 40 14 20 20 0 0 1 2 38Z"/>`;
+const backdrop = `<svg class="backdrop" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="awardSky" x2="0" y2="1"><stop stop-color="#7cc3f7"/><stop offset=".72" stop-color="#e3f3ff"/></linearGradient></defs>
+  <path fill="url(#awardSky)" d="M0 0H1600V900H0Z"/>
+  ${cloud(110, 120, 1.05)}${cloud(1392, 150, 1.15)}
+  ${ridge([[0,610],[170,470],[330,600],[560,400],[760,590],[1010,430],[1210,590],[1430,410],[1600,540]], '#bcdcf6')}
+  ${ridge([[0,700],[250,520],[430,660],[700,560],[930,690],[1220,520],[1600,700]], '#97cbea')}
+  ${snow(560, 400, 52, 46)}${snow(1430, 410, 50, 45)}
+  ${ridge([[0,640],[130,560],[390,700],[800,668],[1230,700],[1490,570],[1600,630]], '#6fcabf')}
+  ${ridge([[0,690],[400,676],[800,670],[1200,676],[1600,690]], '#35aba0')}
 </svg>`;
 
-function medalist(place, count) {
-  const players = Array.from({length:Math.min(count,3)}, (_,i) => {
-    const row = (place-1+i)%3;
-    const poses = [0,1,2].map(frame => `<div class="award-pose pose${frame}" style="background-position:${frame*50}% ${row*50}%">
-      <div class="medal-layer" style="${medalStyle(frame)}">
-        <img class="medallion" width="320" height="320" alt="" src="./medal-${place}.webp">${twinkle}
-      </div>
-    </div>`).join('');
-    return '<div class="athlete">'+poses+'</div>';
-  });
-  return `<div class="honor" aria-hidden="true">
-    ${hostArt}
-    <div class="honorees">${players.join('')}</div>
-    <div class="bravo">축하해요!</div>
-  </div>`;
+// Everyone receives the medal on the step of their own place and stays there.
+// `data-state` on the step (waiting, next, now, done) is all that changes.
+function winnerStep(g) {
+  const { stand: [x, y], plate: [l, t, r, b] } = podium[g.place];
+  const pc = n => +(100 * n).toFixed(2) + '%';
+  const shown = Math.min(g.names.length, 3);
+  // The medal is always the front layer, and the same one from start to end.
+  const medal = extra => `<div class="medal-layer" style="${medalStyle(raisedMedal)}">
+      <img class="medallion" width="320" height="320" alt="" src="./medal-${g.place}.webp">${extra}</div>`;
+  const athletes = Array.from({ length: shown }, (_, i) => `<div class="athlete" data-winner="${g.seats[i].num}" style="--i:${i - (shown - 1) / 2}">
+      <div class="award-pose" style="background-image:url(./award-${heroes[(g.place - 1 + i) % 3]}.png)"></div>
+      ${medal(twinkle)}</div>`).join('');
+  return `<div class="step tier${g.place}" data-state="waiting" style="--x:${pc(x)};--y:${pc(1 - y)}" data-count="${shown}">
+    <i class="beam"></i>${athletes}<div class="athlete prize">${medal('')}</div>
+    <div class="plate" style="left:${pc(l)};top:${pc(t)};width:${pc(r - l)};height:${pc(b - t)}">
+      <div class="winners">${g.names.length > 3 ? `<span>${g.label.split(' ')[0]} ${g.names.length}명</span>` : winners(g)}</div>
+      <strong>${[...(g.why.length > 1 ? [] : [g.mark]), ...g.why.map(text => text.split(' ')[1])].join(' · ')}</strong></div></div>`;
 }
 
 export function ceremony(room, title, groups = awardGroups(room)) {
-  const colors = ['#ffcf47', '#5af3c9', '#ff8ba5', '#b7baff'];
-  const crowd = room.players.map((_, i) => `<i style="--delay:${(i%12)*75}ms;--pen:${colors[i%4]}"></i>`).join('');
-  const podium = [2, 1, 3].map(place => {
-    const g = groups.find(group => group.place === place);
-    if (!g) return '';
-    return `<div class="step tier${place}">${cup(place)}
-      <div class="plinth"><b>${g.label}</b><div class="winners ${sizeClass(g.names.length)}">${winners(g)}</div>
-      <strong>${g.mark}</strong></div></div>`;
-  }).join('');
-  return `<div class="arena">
-    <div class="scenery" aria-hidden="true">
-      <i class="beam left"></i><i class="beam right"></i><i class="halo"></i>
-      <div class="audience"></div><div class="floor"></div>
-    </div>
-    <div class="show-top"><span class="festival">놀퀴즈 <i>✦</i> 트로피 시상식</span><span>${title} · ${room.jump ? '최고 높이' : '점수'}${room.players.some(p => p.answered === undefined) ? ' · 제출자 기준' : ''}</span></div>
+  // A long tie does not fit on a front panel, so the closing text lists it.
+  const listed = groups.reduce((n, g) => n + (g.names.length > 3 ? g.names.length : 0), 0);
+  const rolls = groups.filter(g => g.names.length > 3).reverse().map(g =>
+    `<div class="roll tier${g.place}"><b>${g.label}</b><div class="winners ${sizeClass(g.names.length)}">${winners(g)}</div></div>`).join('');
+  const brief = groups.filter(g => g.names.length <= 3).reverse().map(g => `<li>${g.label} ${g.names.join(', ')} ${[g.mark, ...g.why].join(', ')}</li>`).join('');
+  return `<div class="arena${rolls ? ' listed' : ''}${listed > 24 ? ' packed' : ''}">
+    <div class="scenery" aria-hidden="true">${backdrop}</div>
+    <div class="show-top"><b>놀퀴즈 시상식</b><span>${title}${room.players.some(p => p.answered === undefined) ? ' · 제출자 기준' : ''}</span></div>
     <div class="award-body">
-      <div class="center-stage"></div>
+      <div class="show-copy"></div>
       <div class="finale" hidden>
-        <h1>우리 반 명예의 전당</h1>
-        <div class="podium">${podium}</div>
-        <p>함께 도전한 ${room.players.length}명 모두에게 박수를 보내요!</p>
-        <div class="fanlights" aria-hidden="true">${crowd}</div>
+        <h1>우리 반 <br>명예의 전당</h1>${rolls}
+        <ol class="award-status">${brief}</ol>
+        <p>함께 도전한 ${room.players.length}명 모두에게 <br>박수를 보내요</p>
       </div>
+      <div class="podium" aria-hidden="true"><img class="blocks" width="1920" height="620" alt="" src="./podium.webp">${groups.map(winnerStep).join('')}</div>
     </div>
     <div class="celebrate" aria-hidden="true"></div>
     <div class="show-tools">
@@ -147,22 +158,18 @@ export function ceremony(room, title, groups = awardGroups(room)) {
   </div>`;
 }
 
-// Every burst is finite. The ribbons and sparks use compositor transforms only.
+// A little paper in the board's own colours, once per reveal. Compositor transforms only.
 function burst(target, grand) {
-  const colors = ['#ffdb62', '#69f2e9', '#ff8fb0', '#aa91ff', '#fff7ea'];
-  target.innerHTML = Array.from({ length: grand ? 72 : 32 }, (_, i) => {
-    const side = i % 2 ? 1 : -1;
-    const x = side * (7 + (i * 37) % 50);
-    return `<i style="--x:${x}vw;--y:-${25 + (i * 23) % 52}vh;--delay:${(i % 11) * 35}ms;--t:${1900 + (i * 137) % 1200}ms;left:${side > 0 ? 0 : 100}%;color:${colors[i % 5]}"><span></span></i>`;
-  }).join('');
+  target.innerHTML = Array.from({ length: grand ? 36 : 16 }, (_, i) =>
+    `<i style="left:${(i * 61.8 + 7) % 100}%;--x:${(i * 37) % 13 - 6}vw;--delay:${(i * 173) % 1500}ms;--t:${3400 + (i * 397) % 2200}ms;--s:${6 + (i * 5) % 7}px;--c:${['#ffcd35', '#155eb0', '#fff', '#10ae9f'][i % 4]}"></i>`).join('');
 }
 
-export function presentAwards(modal, room, title, onResults) {
+export function presentAwards(modal, room, title, onResults, apiOrigin) {
   const groups = awardGroups(room);
   if (!groups.length || modal.open) return;
   modal.innerHTML = ceremony(room, title, groups);
   const el = selector => modal.querySelector(selector);
-  const arena = el('.arena'), stage = el('.center-stage'), finale = el('.finale');
+  const arena = el('.arena'), copy = el('.show-copy'), finale = el('.finale');
   const hold = el('#holdAwards'), next = el('#nextAward'), all = el('#allAwards'), again = el('#again');
   const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let step = 0, timer, paused = false, until, remaining;
@@ -181,51 +188,54 @@ export function presentAwards(modal, room, title, onResults) {
   function paint() {
     clearTimeout(timer);
     const complete = done();
-    stage.hidden = complete;
+    copy.hidden = complete;
     finale.hidden = !complete;
     hold.hidden = next.hidden = all.hidden = complete;
     again.hidden = !complete;
     hold.textContent = paused ? '계속하기' : '일시정지';
-    arena.classList.toggle('paused', paused);
+    arena.classList.remove('frozen');
     el('.celebrate').replaceChildren();
-    stage.replaceChildren();
+    copy.replaceChildren();
     el('.award-body').scrollTop = 0;
+    const turn = Math.floor(step / 2);
+    groups.forEach((g, i) => {
+      el('.step.tier' + g.place).dataset.state = complete ? 'cheer' : i < turn ? 'done' : i > turn ? 'waiting' : step % 2 ? 'now' : 'next';
+    });
     if (complete) {
       arena.dataset.scene = 'finale';
       arena.dataset.place = '1';
-      el('.award-status').textContent = '전체 순위 공개';
+      el('[role=status]').textContent = '전체 순위 공개';
       if (motion) burst(el('.celebrate'), true);
       if (modal.contains(document.activeElement)) again.focus({preventScroll:true});
       return;
     }
-    const group = groups[Math.floor(step / 2)];
-    const { place, label, mark, names } = group;
+    const group = groups[turn];
+    const { place, label, mark, names, why } = group;
     const revealing = step % 2 === 1;
     arena.dataset.place = place;
     arena.dataset.scene = revealing ? 'winner' : 'mystery';
     const finalGroup = step + 1 === groups.length * 2;
-    const message = revealing ? label + ' · ' + names.join(', ') + ' · ' + mark : place + '위의 주인공은?';
-    el('.award-status').textContent = message;
-    const progress = groups.map((g, i) => `<span class="${2*i < step ? 'lit' : ''}">${g.place}위</span>`).join('');
-    stage.innerHTML = `<div class="medal-path" aria-hidden="true">${progress}</div>
-      ${revealing ? `<div class="solo tier${place}">${medalist(place, names.length)}
-        <div class="prize-card"><b>${label}</b>
+    const measure = room.jump ? '최고 높이' : '점수';
+    const message = revealing ? label + ' · ' + names.join(', ') + ' · ' + [mark, ...why].join(' · ') : label + ' · ' + mark + ' · 주인공은 누구일까요?';
+    el('[role=status]').textContent = message;
+    const progress = groups.map((g, i) => `<span class="${i < turn ? 'done' : i === turn ? 'now' : ''}">${g.place}위</span>`).join('');
+    copy.innerHTML = `<div class="medal-path" aria-hidden="true">${progress}</div>
+      ${revealing ? `<div class="revealed"><b>${label}</b>
         <div class="winners ${sizeClass(names.length)}">${winners(group)}</div>
-        <strong>${mark}</strong></div></div>` :
-        `<div class="mystery"><div class="seal"><span>${place}<small>위</small></span></div>
-          <h1>${message}</h1><div class="roll"><i></i><i></i><i></i></div></div>`}
-    `;
+        <p class="record"><span>${measure}</span> <strong>${mark}</strong></p>${why.length ? `<p class="why">동점 비교 · ${why.join(' · ')}</p>` : ''}</div>` :
+        `<div class="mystery"><b>${label}</b><strong>${mark}</strong><p>이 기록의 주인공은 <br>누구일까요?</p></div>`}`;
     next.textContent = finalGroup ? '시상대 보기' : revealing ? '다음 순위' : place + '위 공개';
     if (revealing && motion) burst(el('.celebrate'), place === 1);
-    remaining = revealing ? Math.max(place === 1 ? 5200 : 3900, Math.min(12000, names.length * 400))
-      : place === 1 ? 3600 : 2400;
+    remaining = revealing ? Math.max(place === 1 ? 6600 : 5200, // the name arrives with the lifted medal
+       Math.min(12000, names.length * 400))
+      : place === 1 ? 4000 : 3000;
     schedule();
   }
   hold.onclick = () => {
     if (!paused) remaining = Math.max(0, until - performance.now());
     paused = !paused;
     hold.textContent = paused ? '계속하기' : '일시정지';
-    arena.classList.toggle('paused', paused);
+    arena.classList.toggle('frozen', paused);
     schedule();
   };
   next.onclick = advance;
@@ -237,7 +247,15 @@ export function presentAwards(modal, room, title, onResults) {
     next.focus({preventScroll:true});
   };
   el('#leaveAwards').onclick = () => { onResults(); modal.close(); };
+  const seats = groups.flatMap(g => g.seats).filter(s => s.tag);
+  const controller = new AbortController();
+  if (apiOrigin && seats.length) {
+    import('./student-awards.js').then(({dressWinners}) =>
+      dressWinners(arena, apiOrigin, room.code, seats, controller.signal)
+    ).catch(() => {}); // The built-in cast is immediately usable, even offline.
+  }
   modal.onclose = () => {
+    controller.abort();
     clearTimeout(timer);
     modal.replaceChildren();
     modal.onclose = null;
