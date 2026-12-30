@@ -1,5 +1,5 @@
 import { mountDrawing } from './drawing.js';
-import { rank, standings, presentAwards } from './standings.js';
+let rank, standings, presentAwards;
 import { startClimb } from './climb.js';
 if (['knolquiz.pages.dev', 'luckybridge.github.io'].includes(location.hostname))
   location.replace('https://knolquiz.com/together/' + location.search);
@@ -908,6 +908,12 @@ async function verify() {
       return;
     }
     const { role, num, scope } = user;
+    // Students never render the teacher's standings or ceremony.
+    if (role === 'teacher') {
+      const styles = $('awardStyles');
+      if (styles) styles.replaceWith(styles.content.cloneNode(true));
+      ({ rank, standings, presentAwards } = await import('./standings.js'));
+    }
     if (role === 'student') {
       if (!globalThis.crypto?.subtle) {
         $('loginStatus').textContent = '안전한 이어하기를 위해 HTTPS 주소로 접속해 주세요.';
