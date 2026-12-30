@@ -910,15 +910,30 @@ function showSeat(user) {
   const shown = document.querySelector('[data-my-name]');
   if (shown && !shown.hasAttribute('data-only-number')) shown.textContent = seat;
 }
-let checking = false;
+let checking = false, refreshName = false;
+// Another tab can edit the profile while the code field is filled out. The
+// notification carries no identity; recheck the current signed-in account.
+function followNameChanges() {
+  try {
+    const channel = new BroadcastChannel('knolquiz-name');
+    channel.onmessage = ({data}) => {
+      if (data !== 'saved' || locked) return;
+      refreshName = true;
+      if (!checking) verify();
+    };
+    window.addEventListener('pagehide', () => channel.close(), {once:true});
+  } catch { /* Focus and visibility events still verify the session. */ }
+}
 async function verify() {
-  if (checking || locked || document.hidden) return;
+  if (checking || locked || (document.hidden && !refreshName)) return;
   checking = true;
+  refreshName = false;
   try {
     const user = await api('identity');
     if (identity) {
       if (user.scope !== identity.scope) return changedAccount();
       if (identity.role === 'student') showSeat(user);
+      if (document.hidden) return;
       $('checking').hidden = true;
       document.documentElement.style.visibility = '';
       return;
@@ -973,6 +988,7 @@ async function verify() {
     } else {
       $('join').elements.code.value = qr || '';
       showSeat(user);
+      followNameChanges();
       const saved = qr ? null : await recovery.checkpoint();
       if (qr || (saved && saved.num === num)) {
         try {
@@ -1008,6 +1024,7 @@ async function verify() {
     $('loginActions').hidden = false;
   } finally {
     checking = false;
+    if (refreshName) verify();
   }
 }
 $('checkLogin').onclick = verify;
