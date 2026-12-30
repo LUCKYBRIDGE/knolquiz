@@ -1,5 +1,5 @@
 import { mountDrawing } from './drawing.js';
-let rank, standings, presentAwards;
+let rank, standings, presentAwards, playerLabel;
 import { startClimb } from './climb.js';
 if (['knolquiz.pages.dev', 'luckybridge.github.io'].includes(location.hostname))
   location.replace('https://knolquiz.com/together/' + location.search);
@@ -125,7 +125,7 @@ function inspectResults(done, selected) {
     const detail = document.createElement('details');
     detail.open = numbers.length === 1;
     detail.innerHTML =
-      `<summary>${num}번 · ${match ? match[2] + ' / ' + match[1] + '개 오답' : student.score + '점 · ' + rate(student.correct, student.answered)}</summary>` +
+      `<summary>${playerLabel(student)} · ${match ? match[2] + ' / ' + match[1] + '개 오답' : student.score + '점 · ' + rate(student.correct, student.answered)}</summary>` +
       mistakesTable(student.types);
     panel.append(detail);
   }
@@ -238,7 +238,7 @@ async function monitor(action) {
         table(
           [
             ...(ended ? ['순위'] : []),
-            '번호',
+            '학생',
             ...(r.jump ? ['최고 높이'] : []),
             '점수',
             '정답률',
@@ -255,8 +255,8 @@ async function monitor(action) {
             .map((p) => [
               ...(ended ? [resultRank(results, p.num)] : []),
               ended && p.answered !== undefined
-                ? `<button class="type-link" data-seat="${p.num}">${p.num}번 ›</button>`
-                : p.num + '번',
+                ? `<button class="type-link" data-seat="${p.num}">${playerLabel(p)} ›</button>`
+                : playerLabel(p),
               ...(r.jump ? [(p.peak / 100).toFixed(2) + ' m'] : []),
               p.score + '점',
               rate(p.correct, p.answered),
@@ -468,6 +468,7 @@ $('setup').onsubmit = async (e) => {
           : await api('create', {
               ...teacher,
               bank: f.get('bank'),
+              numbersOnly: f.get('display') === 'number',
               jump: f.get('game') === 'jump',
               course: f.get('game') === 'jump' && f.get('course') || undefined,
               size: +f.get('size'),
@@ -521,6 +522,11 @@ function play(room, questions) {
   show('game');
   const { num, token, code } = room;
   const auth = { num, token, code };
+  const markSeat = () => {
+    const shown = stage.querySelector('[data-my-name]');
+    shown.toggleAttribute('data-only-number', !!room.numbersOnly);
+    shown.textContent = !room.numbersOnly && identity.quizName ? identity.quizName + ' · ' + num + '번' : num + '번';
+  };
   const ids = questions.map(typeId);
   room.mistakes ??= {};
   let offset = room.now - Date.now(),
@@ -668,9 +674,10 @@ function play(room, questions) {
     room.finished = true;
     persist();
     stage.innerHTML =
-      `<small>${names[room.bank]} · ${num}번</small><h1>도전 완료!</h1>` +
+      `<small>${names[room.bank]} · <bdi data-my-name></bdi></small><h1>도전 완료!</h1>` +
       tiles('내 점수', score() + '점', '정답률', rate(room.correct, room.answered)) +
       `<p>정답 ${room.correct}개 · 풀이 ${room.answered}개 · 미응답 ${Math.max(0, room.size - room.answered)}개</p>`;
+    markSeat();
     stage.insertAdjacentHTML(
       'beforeend',
       (room.jump ? '<h2>최고 높이 ' + (heights().peak / 100).toFixed(2) + ' m</h2>' : '') +
@@ -801,7 +808,8 @@ function play(room, questions) {
     }
     if ($('time')) $('time').textContent = clock(room.end - now());
   }
-  stage.innerHTML = `<small>${names[room.bank]} · ${room.size}문항</small><h1>${num}번 준비 완료!</h1><p>선생님이 시작하기를 기다리고 있어요.</p>`;
+  stage.innerHTML = `<small>${names[room.bank]} · ${room.size}문항</small><h1><bdi data-my-name></bdi> 준비 완료!</h1><p>선생님이 시작하기를 기다리고 있어요.</p>`;
+  markSeat();
   if (!room.start) mountDrawing(stage);
   const timer = setInterval(tick, 200);
   window.addEventListener(
@@ -895,14 +903,37 @@ $('join').onsubmit = async (e) => {
 const roomCode = new URLSearchParams(location.search).get('code');
 const qr = /^\d{6}$/.test(roomCode || '') ? roomCode : null;
 $('loginLink').href = apiOrigin + (qr ? '/student' : '/login');
-let checking = false;
+function showSeat(user) {
+  identity.quizName = user.quizName || '';
+  const seat = (identity.quizName ? identity.quizName + ' · ' : '') + identity.num + '번';
+  $('mySeat').textContent = '내 참여 이름  ' + seat;
+  const shown = document.querySelector('[data-my-name]');
+  if (shown && !shown.hasAttribute('data-only-number')) shown.textContent = seat;
+}
+let checking = false, refreshName = false;
+// Another tab can edit the profile while the code field is filled out. The
+// notification carries no identity; recheck the current signed-in account.
+function followNameChanges() {
+  try {
+    const channel = new BroadcastChannel('knolquiz-name');
+    channel.onmessage = ({data}) => {
+      if (data !== 'saved' || locked) return;
+      refreshName = true;
+      if (!checking) verify();
+    };
+    window.addEventListener('pagehide', () => channel.close(), {once:true});
+  } catch { /* Focus and visibility events still verify the session. */ }
+}
 async function verify() {
-  if (checking || locked || document.hidden) return;
+  if (checking || locked || (document.hidden && !refreshName)) return;
   checking = true;
+  refreshName = false;
   try {
     const user = await api('identity');
     if (identity) {
       if (user.scope !== identity.scope) return changedAccount();
+      if (identity.role === 'student') showSeat(user);
+      if (document.hidden) return;
       $('checking').hidden = true;
       document.documentElement.style.visibility = '';
       return;
@@ -912,7 +943,7 @@ async function verify() {
     if (role === 'teacher') {
       const styles = $('awardStyles');
       if (styles) styles.replaceWith(styles.content.cloneNode(true));
-      ({ rank, standings, presentAwards } = await import('./standings.js'));
+      ({ rank, standings, presentAwards, playerLabel } = await import('./standings.js?v=20261230-names'));
     }
     if (role === 'student') {
       if (!globalThis.crypto?.subtle) {
@@ -956,7 +987,8 @@ async function verify() {
       }
     } else {
       $('join').elements.code.value = qr || '';
-      $('mySeat').textContent = num + '번으로 참여합니다.';
+      showSeat(user);
+      followNameChanges();
       const saved = qr ? null : await recovery.checkpoint();
       if (qr || (saved && saved.num === num)) {
         try {
@@ -992,6 +1024,7 @@ async function verify() {
     $('loginActions').hidden = false;
   } finally {
     checking = false;
+    if (refreshName) verify();
   }
 }
 $('checkLogin').onclick = verify;

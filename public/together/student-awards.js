@@ -48,7 +48,7 @@ function draw(frames) {
   return canvas;
 }
 export async function dressWinners(arena, origin, code, seats, signal) {
-  if (!seats.length || seats.length > 9 || signal.aborted) return;
+  if (!seats.length || seats.length > 60 || signal.aborted) return;
   const response = await fetch(origin + '/api/v1/character/award-board', {
     method:'POST', credentials:'include', cache:'no-store', redirect:'error',
     headers:{'Content-Type':'application/json'}, body:JSON.stringify({code,seats}),
@@ -56,12 +56,19 @@ export async function dressWinners(arena, origin, code, seats, signal) {
   });
   if (!response.ok) return;
   const {success,data} = await response.json();
-  if (!success || !Array.isArray(data) || data.length > seats.length || signal.aborted || !arena.isConnected) return;
+  if (!success || !Array.isArray(data) || data.length > Math.min(9,seats.length) || signal.aborted || !arena.isConnected) return;
+  const used = new Set();
   for (const row of data) {
-    if (!seats.some(s => s.num === row?.num)) continue;
-    const athlete = arena.querySelector('[data-winner="'+row.num+'"]');
+    const seat = seats.find(s => s.num === row?.num);
+    if (!seat || used.has(row.num)) continue;
+    used.add(row.num);
+    const large = seat.place && seats.filter(s => s.place === seat.place).length > 3;
+    const athlete = large
+      ? arena.querySelector('.tier'+seat.place+' [data-winner]:not(.student-art)')
+      : arena.querySelector('[data-winner="'+row.num+'"]');
     const canvas = draw(row.frames);
     if (!canvas || !athlete) continue;
+    athlete.dataset.winner = row.num;
     const pose = athlete.querySelector('.award-pose');
     pose.style.backgroundImage = 'none';
     pose.replaceChildren(canvas);

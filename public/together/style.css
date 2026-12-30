@@ -253,3 +253,8 @@ code {
 #stage table {
   margin-bottom: 20px;
 }
+
+.seat-preview { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 16px; margin-top:14px; }
+#mySeat { font-weight:750; overflow-wrap:anywhere; }
+.seat-preview a { font-size:.88em; }
+[data-my-name] { overflow-wrap:anywhere; }

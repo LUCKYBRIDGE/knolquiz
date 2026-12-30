@@ -36,7 +36,10 @@
             maxlength="6"
             placeholder="숫자 6자리"
         /></label>
-        <p id="mySeat"></p>
+        <div class="seat-preview">
+          <span id="mySeat"></span>
+          <a href="https://knolquiz.com/character.html#quiz-name" target="_blank" rel="noopener">프로필명 설정 ↗</a>
+        </div>
         <p>
           도중에 들어와도 남은 시간 동안 풀 수 있어요. 같은 계정으로 다시 참여하면 이전 화면은 종료돼요.
           다른 기기에서는 마지막으로 동기화한 기록부터 이어서 풀어요.
@@ -82,6 +85,12 @@
             >
           </div>
           <label>기록이 같을 때<select name="tie"></select></label>
+          <label>전광판과 시상식에 표시할 학생 정보
+            <select name="display">
+              <option value="alias">프로필명 또는 작가명과 번호</option>
+              <option value="number">번호만</option>
+            </select>
+          </label>
           <p>
             모두 같은 문제를 풀어요. 한 문제당 10점입니다. 점프맵은 시간이 끝날 때까지 같은 문항을 반복해요. 다시 푼 문제도 점수와 정답률에 포함돼요.
           </p>

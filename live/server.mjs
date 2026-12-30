@@ -119,6 +119,7 @@ const server = http.createServer(async (req, res) => {
           role,
           num,
           localKey,
+          quizName: user.quizName,
           requiresKey: keys.length > 0,
           banks: [...banks.keys()],
         }),

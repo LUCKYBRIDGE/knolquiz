@@ -137,6 +137,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
     code: r.code,
     bank: r.bank,
     jump: r.jump,
+    numbersOnly: r.numbersOnly || undefined,
     course: r.course,
     size: r.size,
     order: r.order,
@@ -160,7 +161,8 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
       classId: r.classId,
       minutes: r.minutes,
       players: [...r.players.values()].map(
-        ({ num, score, answered, correct, last, skills, late, height, peak, account }) => ({
+        ({ num, score, answered, correct, last, skills, late, height, peak, account, quizName }) => ({
+          quizName: r.numbersOnly ? undefined : quizName,
           // Bind the seat to the submitted account without sending its persistent identifier.
           awardTag: r.end && now() >= r.end && answered !== undefined ? digest('award:' + r.code + ':' + account) : undefined,
           height,
@@ -242,6 +244,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
           classId: b.classId,
           bank: b.bank,
           jump: b.jump === true,
+          numbersOnly: b.numbersOnly === true,
           course: b.course,
           size: b.size,
           minutes: b.minutes,
@@ -313,6 +316,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
         if (current) {
           requireThat(!current.saving && current.answered === undefined, 409);
           const useLocal = current.token === b.previous;
+          current.quizName = r.numbersOnly ? undefined : user.quizName;
           current.token = token();
           current.generation++;
           current.last = time;
@@ -332,6 +336,7 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
       );
       const p = {
         account: user.id,
+        quizName: r.numbersOnly ? undefined : user.quizName,
         num: b.num,
         token: token(),
         generation: 1,
@@ -347,6 +352,9 @@ export function createRooms({ path, keys, banks, now = Date.now }) {
     const p = r.players.get(b.num);
     requireThat(p && p.account === user.id, 403);
     requireThat(p.token === b.token, p.generation > 1 ? 412 : 403);
+    // All student actions carry the authenticated identity. Never use a name
+    // from a score submission, and never write it to the SQLite history.
+    p.quizName = r.numbersOnly ? undefined : user.quizName;
     p.last = time;
     // Bound totals by elapsed round time, without limiting play to one set.
     const maxAttempts = r.jump ? r.size + Math.max(0, Math.floor((Math.min(time, r.end) - r.start) / 250)) : r.size;

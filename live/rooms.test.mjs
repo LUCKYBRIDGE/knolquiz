@@ -472,3 +472,32 @@ test('same account transfers its seat, cancels the old wait, and rejects stale w
   assert.equal((await call('preview',seat)).submitted,true);
   await assert.rejects(call('join',{...request,generation:local.generation}),{status:409});
 });
+
+test('only teacher board gets the verified name, never a submitted label or historical record',async t=>{
+  const {call,create,teacher,advance}=setup(t);
+  const {code}=await create(),host={...teacher,code},seat={code,num:1,quizName:'가짜 이름'};
+  const student={...actor(seat),quizName:'달토끼'};
+  const joined=await call('join',seat,undefined,student);
+  assert.equal(joined.quizName,undefined);
+  assert.equal((await call('board',host)).players[0].quizName,'달토끼');
+  await call('start',host);advance(4100);
+  const answer=await call('finish',{...seat,token:joined.token,correct:10,answered:10,misses:'0'},undefined,{...student,quizName:'은하수'});
+  assert.equal(answer.quizName,undefined);
+  assert.equal((await call('board',host)).players[0].quizName,'은하수');
+  assert.doesNotMatch(JSON.stringify(await call('history',teacher)),/은하수|달토끼|가짜 이름/);
+});
+
+test('number-only room never returns a profile or pen name on teacher or resumed boards',async t=>{
+  const {call,teacher,advance}=setup(t);
+  const {code}=await call('create',{...teacher,bank:'a',size:10,minutes:5,numbersOnly:true});
+  const seat={code,num:2},host={key:teacher.key,code},student={...actor(seat),quizName:'은하수'};
+  const joined=await call('join',seat,undefined,student);
+  assert.equal(joined.numbersOnly,true);
+  await call('start',host);advance(4100);
+  for(const action of ['score','finish']){
+    await call(action,{...seat,token:joined.token,score:10,answered:10,correct:10,misses:'0'},undefined,student);
+    const board=await call('board',host);
+    assert.equal(board.numbersOnly,true);
+    assert.ok(!JSON.stringify(board).includes('은하수'));
+  }
+});

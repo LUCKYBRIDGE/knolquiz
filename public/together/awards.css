@@ -357,3 +357,28 @@
   .step[data-state="now"] .start-lift .medal-layer { animation-name:student-start-lift,student-wave; }
 }
 @keyframes student-start-lift { 0%,90% { transform:translate(-11.76%,91.18%) rotate(-9deg); } 100% { transform:none; } }
+
+/* A full pen name is revealed alongside the number. Long ties also have a roll. */
+.award-body .winners .award-alias { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.award-alias small { white-space:nowrap; font-size:.58em; font-weight:700; color:var(--quiet); }
+.revealed .winners.named { font-size:clamp(28px,min(4.6vw,9vh),88px); line-height:1.18; }
+.revealed .winners.named:has(:nth-child(2)) { font-size:clamp(21px,min(2.8vw,5.6vh),50px); }
+.roll .winners.named { font-size:clamp(16px,min(1.9vw,3.6vh),36px); line-height:1.25; }
+.award-body :is(.roll,.revealed) .winners.named:is(.many,.crowd) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,8em),1fr));
+  font-size:clamp(14px,min(1.2vw,2.4vh),22px);
+}
+.plate .winners.named { width:100%; gap:0; font-size:calc(var(--w)*.033); }
+.tier3 .plate .winners.named { font-size:calc(var(--w)*.028); }
+.plate .winners.named:has(:nth-child(2)) { font-size:calc(var(--w)*.019); flex-wrap:nowrap; gap:.25em; }
+.plate .winners.named span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+
+.batch-count { display:inline-block; margin:0 0 .5em .6em; font-size:clamp(14px,1.45vw,24px); font-weight:750; }
+.revealed.continued :is(b,.winners,.record,.why) { animation:none; }
+.revealed .winners.named.batch { display:grid; grid-template-columns:minmax(0,1fr); font-size:clamp(15px,min(1.65vw,3.2vh),32px); gap:.3em; }
+.revealed .winners.named.batch .award-alias { display:flex; align-items:baseline; gap:.45em; }
+.revealed .winners.named.batch small { font-size:.75em; }
+.plate:has(.plate-alias) strong { max-width:100%; font-size:calc(var(--w)*.016); }
+@media (orientation:portrait) {
+  .revealed .winners.named.batch { justify-items:center; }
+}
