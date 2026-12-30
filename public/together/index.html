@@ -6,7 +6,10 @@
   <title>함께 플레이 · 놀퀴즈</title>
   <link rel="stylesheet" href="./style.css" /><link rel="stylesheet" href="./board.css" />
   <link rel="stylesheet" href="./drawing.css" />
-  <link rel="stylesheet" href="./awards.css" />
+  <template id="awardStyles">
+    <link rel="stylesheet" href="./awards.css" />
+    <link rel="stylesheet" href="./award-motion.css" />
+  </template>
   <header><a href="../">← 놀퀴즈</a><strong>함께 플레이</strong><button id="leaveGame" hidden>나가기</button></header>
   <p id="checking" hidden role="status" style="visibility: visible; text-align: center">
     연결되면 로그인 계정을 다시 확인해요.
@@ -78,6 +81,7 @@
               </select></label
             >
           </div>
+          <label>기록이 같을 때<select name="tie"></select></label>
           <p>
             모두 같은 문제를 풀어요. 한 문제당 10점입니다. 점프맵은 시간이 끝날 때까지 같은 문항을 반복해요. 다시 푼 문제도 점수와 정답률에 포함돼요.
           </p>
@@ -112,7 +116,7 @@
         <div id="standings"></div>
         <div id="breakdown"></div>
       </div>
-      <dialog id="prizes" aria-label="트로피 시상식"></dialog>
+      <dialog id="prizes" aria-label="메달 시상식"></dialog>
     </section>
     <section id="records" hidden>
       <h1>학습 기록</h1>
