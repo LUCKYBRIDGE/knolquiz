@@ -62,3 +62,18 @@ test('session verification is account, class and number scoped, even on a shared
   await assert.rejects(identify(a, 'finish'), { status: 401 });
   await assert.rejects(identify(a, 'score'), { status: 401 });
 });
+
+test('only use the verified quiz alias or an editable pen name from older Story servers', async () => {
+  let fields={quizName:'달토끼',authorName:'은하수',authorNameEditable:true};
+  const identify=createIdentity('https://story.example.test',{fetcher:async()=>Response.json({success:true,
+    data:{role:'student',account:{id:'s'},student:{number:7,name:'비공개',classId:'c',...fields}}})});
+  const name=async()=> (await identify('__Host-knolstory-next-session=test','join')).quizName;
+  assert.equal(await name(),'달토끼');
+  fields={authorName:'은하수',authorNameEditable:true};
+  assert.equal(await name(),'은하수');
+  for (const value of [{quizName:'',authorName:'은하수',authorNameEditable:true},{authorName:'비공개',authorNameEditable:true},
+    {authorName:'7번 비공개',authorNameEditable:false},{quizName:'<img>'},{}]){
+    fields=value;
+    assert.equal(await name(),undefined);
+  }
+});

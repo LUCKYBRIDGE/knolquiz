@@ -157,3 +157,26 @@ test('only nine visible seats are eligible and teacher decoding is bounded', asy
   for(const bad of [null,'~_a','~'+'_a'.repeat(385),'!'+'a'.repeat(24577),'!'+'<'.repeat(24576)])
     assert.equal(unpackAward(bad),null);
 });
+
+test('same pen names keep distinct numbers, plain numbers still work and HTML is inert',()=>{
+  const room={players:['달토끼','달토끼',null,'<img onerror=x>'].map((quizName,i)=>({quizName,num:i+1,score:i<2?30:40-10*i,answered:3}))};
+  const groups=awardGroups(room);
+  assert.deepEqual(groups.map(g=>g.names),[['<img onerror=x> · 4번'],['3번'],['달토끼 · 1번','달토끼 · 2번']]);
+  for(const html of [standings(room).html,ceremony(room,'연습')]){
+    assert.doesNotMatch(html,/<img onerror/);
+    assert.match(html,/&lt;img onerror=x&gt;/);
+    assert.match(html,/달토끼/);
+  }
+});
+
+test('a large tie reveals each alias once and retains the seat on tie-break plates',async()=>{
+  const {revealPages}=await import('../public/together/standings.js');
+  const players=Array.from({length:60},(_,i)=>({num:i+1,quizName:'같은별',score:10,correct:1,answered:2}));
+  const [g]=awardGroups({players});
+  const pages=revealPages(g);
+  assert.equal(pages.length,10);
+  assert.deepEqual(pages.flatMap(({start,end})=>g.names.slice(start,end)),g.names);
+  const html=ceremony({players:[players[0],{...players[1],answered:1}]},'퀴즈');
+  assert.match(html,/1번 · 10점 · 50%/);
+  assert.match(html,/2번 · 10점 · 100%/);
+});

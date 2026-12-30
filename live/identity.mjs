@@ -60,7 +60,12 @@ export function createIdentity(story, { fetcher = fetch, now = Date.now } = {}) 
       deny(403);
     const group = hash(JSON.stringify([url.origin, classroom]));
     const id = hash(JSON.stringify([group, role, data.account.id, num]));
+    // Older Story servers only supply authorName. Never substitute the roster name.
+    const record = data.student;
+    const alias = student && (record.quizName ?? (record.authorNameEditable ? record.authorName : ''));
     const user = {
+      quizName: typeof alias === 'string' && alias.trim() && [...alias].length <= 12 &&
+        alias.trim() !== record.name?.trim() && !/[<>\p{Cc}\p{Cf}]/u.test(alias) ? alias.trim() : undefined,
       session,
       role,
       group,

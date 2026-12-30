@@ -340,3 +340,8 @@ main:has(.climbing) {
   .climb-question :is(.row,#prompt,#feedback) { grid-column: 1 / -1; }
   #stage .climb-question #figure img { max-height: 44vh; }
 }
+
+/* The seat stays visible even when an alias is longer than the tile. */
+.runner-name.named { display:flex; align-items:baseline; gap:.35em; min-width:0; font-size:.94em; }
+.runner-name.named span { min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:1.22em; }
+.runner-top strong, .runner-top .rise { flex-shrink:0; }
